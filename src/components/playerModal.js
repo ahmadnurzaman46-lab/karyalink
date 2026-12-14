@@ -10,7 +10,9 @@ export function openAssetPlayerModal(assetId, onBuyNow) {
   const asset = state.assets.find(a => a.id === assetId);
   if (!asset) return;
 
-  const isPlayable = asset.type === 'game' || asset.type === 'app' || asset.type === 'web';
+  const rawLiveUrl = (asset.embedUrl || (['web', 'app', 'game'].includes(asset.type) ? asset.externalUrl : '') || '').trim();
+  const liveUrl = /^https?:\/\//i.test(rawLiveUrl) ? rawLiveUrl : '';
+  const isPlayable = asset.type === 'game' || asset.type === 'app' || asset.type === 'web' || Boolean(liveUrl);
   const isFree = !asset.priceIdr || asset.priceIdr <= 0;
 
   if (isPlayable || asset.type === 'audio') {
@@ -30,9 +32,26 @@ export function openAssetPlayerModal(assetId, onBuyNow) {
 
   if (isPlayable) {
     bodyHtml = `
+      ${liveUrl ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:7px 10px;background:var(--bg-subtle);border-radius:10px;font-size:11.5px">
+          <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-mono)">
+            <span class="live-pill-dot"></span>
+            <span>${escapeHtml(liveUrl)}</span>
+          </span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <div class="segmented" role="group" aria-label="Ukuran Pratinjau">
+              <button type="button" class="segmented-btn is-active" data-modal-vp="desktop">Desktop</button>
+              <button type="button" class="segmented-btn" data-modal-vp="tablet">Tablet</button>
+              <button type="button" class="segmented-btn" data-modal-vp="mobile">HP</button>
+            </div>
+            <a class="btn btn-sm btn-secondary" href="${escapeHtml(liveUrl)}" target="_blank" rel="noopener noreferrer">Buka Situs Asli ${UI_ICONS.external}</a>
+          </div>
+        </div>
+      ` : ''}
       <div class="game-stage-wrap">
-        <iframe id="playableFrame" class="game-iframe" title="${escapeHtml(asset.title)}" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"></iframe>
+        <iframe id="playableFrame" class="game-iframe vp-modal-desktop" title="${escapeHtml(asset.title)}" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups allow-modals" referrerpolicy="no-referrer"></iframe>
       </div>
+      ${liveUrl ? `<div style="margin-top:8px;font-size:11.5px;color:var(--text-muted)">💡 Jika pratinjau tidak muncul (situs eksternal memblokir iframe via header <code>frame-ancestors 'self'</code>), klik tombol <strong>Buka Situs Asli ↗</strong> di atas.</div>` : ''}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;">
         <span style="font-size:12.5px;color:var(--text-secondary)">${escapeHtml(asset.description)}</span>
         <div style="display:flex;gap:8px">
@@ -273,9 +292,11 @@ export function openAssetPlayerModal(assetId, onBuyNow) {
   if (isPlayable) {
     const frame = document.getElementById('playableFrame');
     const loadGame = () => {
-      if (asset.embedUrl && !asset.gameHtml && !asset.webHtml) {
-        frame.src = asset.embedUrl;
+      if (liveUrl) {
+        frame.removeAttribute('srcdoc');
+        frame.src = liveUrl;
       } else {
+        frame.removeAttribute('src');
         frame.srcdoc = asset.gameHtml || asset.webHtml || '';
       }
     };
@@ -283,6 +304,13 @@ export function openAssetPlayerModal(assetId, onBuyNow) {
     document.getElementById('reloadGameBtn')?.addEventListener('click', loadGame);
     document.getElementById('fullscreenGameBtn')?.addEventListener('click', () => {
       if (frame.requestFullscreen) frame.requestFullscreen();
+    });
+    dialog.querySelectorAll('[data-modal-vp]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        dialog.querySelectorAll('[data-modal-vp]').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        frame.className = `game-iframe vp-modal-${btn.dataset.modalVp}`;
+      });
     });
   }
 

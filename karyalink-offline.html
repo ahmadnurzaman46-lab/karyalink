@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>KaryaLink v5 — Secured Database, Cloud Storage &amp; Animated Storefront</title>
+<title>KaryaLink v6 — Live URL Preview, Auto Public Sync &amp; Secured Studio</title>
 <style>
   :root {
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -49,7 +49,7 @@
   .cart-count { min-width:17px; height:17px; padding:0 4px; border-radius:99px; background:var(--bg-surface); color:var(--accent); font-size:10.5px; font-weight:800; display:inline-grid; place-items:center; }
 
   .workspace { flex:1; min-height:0; display:flex; overflow:hidden; position:relative; }
-  .builder-sidebar { width:388px; flex-shrink:0; background:var(--bg-surface); border-right:1px solid var(--border-subtle); display:flex; flex-direction:column; min-height:0; z-index:25; }
+  .builder-sidebar { width:392px; flex-shrink:0; background:var(--bg-surface); border-right:1px solid var(--border-subtle); display:flex; flex-direction:column; min-height:0; z-index:25; }
   .app-shell.mode-live .builder-sidebar { display:none; }
   .builder-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; padding:7px; border-bottom:1px solid var(--border-subtle); background:var(--bg-page); }
   .builder-tab { border:none; background:transparent; padding:6px 4px; border-radius:7px; font-size:10.5px; font-weight:700; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -62,7 +62,7 @@
   .field input[type="text"], .field input[type="email"], .field input[type="password"], .field input[type="url"], .field input[type="number"], .field textarea, .field select {
     width:100%; min-width:0; padding:7px 9px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); background:var(--bg-surface); font-size:12px; outline:none;
   }
-  .field textarea { resize:vertical; min-height:56px; }
+  .field textarea { resize:vertical; min-height:52px; }
   .field-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
   .field-row > * { min-width:0; width:100%; }
   .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; font-weight:600; }
@@ -71,19 +71,11 @@
   .builder-item-info { min-width:0; flex:1; }
   .builder-item-title { font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .builder-item-sub { font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .file-drop { border:1.5px dashed var(--border-strong); border-radius:9px; padding:10px; text-align:center; font-size:11.5px; color:var(--text-secondary); background:var(--bg-surface); cursor:pointer; display:block; }
-  .theme-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .theme-swatch { border:2px solid var(--border-subtle); background:var(--bg-surface); border-radius:10px; padding:9px; text-align:left; display:flex; flex-direction:column; gap:6px; }
-  .theme-swatch.is-active { border-color:var(--accent); }
-  .theme-dots { display:flex; gap:5px; }
-  .theme-dot { width:15px; height:15px; border-radius:50%; border:1px solid rgba(0,0,0,.15); }
   .code-block { font-family:var(--font-mono); font-size:11.5px; background:var(--bg-subtle); border:1px solid var(--border-subtle); border-radius:8px; padding:9px 11px; word-break:break-all; }
 
   .preview-stage { flex:1; min-width:0; overflow-y:auto; padding:16px; display:flex; justify-content:center; align-items:flex-start; background:var(--bg-stage); }
   .app-shell.mode-live .preview-stage { padding:0; background:var(--bg-page); }
   .viewport-frame { width:100%; max-width:100%; min-height:calc(100vh - 88px); background:var(--bg-page); border-radius:16px; border:1px solid var(--border-subtle); box-shadow:var(--shadow-md); overflow:hidden; }
-  .viewport-frame.vp-tablet { max-width:740px; }
-  .viewport-frame.vp-mobile { max-width:396px; border-radius:28px; border:6px solid var(--text-primary); }
   .app-shell.mode-live .viewport-frame { max-width:100% !important; border-radius:0; border:none; box-shadow:none; }
   .sf-container { max-width:980px; margin:0 auto; padding:20px 18px 48px; }
   .sf-announcement { background:var(--text-primary); color:var(--bg-page); text-align:center; padding:7px 14px; font-size:12px; }
@@ -95,7 +87,6 @@
 
   .sf-header { background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); overflow:hidden; box-shadow:var(--shadow-sm); margin-bottom:18px; }
   .sf-banner { position:relative; display:flex; align-items:center; justify-content:center; padding:22px 20px 50px; overflow:hidden; }
-  .sf-banner-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
   .sf-banner-ov { position:absolute; inset:0; background:#0E0D0C; z-index:1; }
   .sf-banner-in { position:relative; z-index:2; text-align:center; color:#FAF8F5; max-width:620px; display:flex; flex-direction:column; align-items:center; gap:6px; }
   .sf-banner-title { font-family:var(--font-display); font-size:clamp(21px,3.6vw,31px); line-height:1.15; }
@@ -117,10 +108,13 @@
   .asset-grid.layout-list .asset-thumb { width:220px; aspect-ratio:auto; flex-shrink:0; }
   .asset-card { background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); overflow:hidden; display:flex; flex-direction:column; box-shadow:var(--shadow-xs); }
   .asset-thumb { position:relative; aspect-ratio:16/10; background:var(--bg-subtle); overflow:hidden; cursor:pointer; }
-  .asset-badges { position:absolute; top:9px; left:9px; right:9px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; z-index:3; }
+  .asset-badges { position:absolute; top:9px; left:9px; right:9px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; z-index:4; }
   .type-pill { padding:3px 9px; border-radius:99px; font-size:11px; font-weight:700; background:rgba(20,20,19,.82); color:#fff; }
-  .wish-btn { width:28px; height:28px; border-radius:50%; border:none; background:rgba(20,20,19,.72); color:#fff; font-size:14px; display:grid; place-items:center; pointer-events:auto; }
-  .wish-btn.is-active { background:var(--accent); }
+  .live-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:99px; font-size:11px; font-weight:700; background:rgba(15,23,20,.88); color:#fff; }
+  .live-pill-dot { width:7px; height:7px; border-radius:50%; background:#34D399; box-shadow:0 0 0 3px rgba(52,211,153,.35); display:inline-block; }
+  .live-layer { position:absolute; inset:0; z-index:2; overflow:hidden; }
+  .live-iframe-thumb { position:absolute; top:0; left:0; width:400%; height:400%; border:0; transform:scale(.25); transform-origin:top left; pointer-events:none; background:#fff; }
+  .admin-mini-live { position:relative; width:100%; height:142px; border-radius:9px; overflow:hidden; border:1px solid var(--border-subtle); background:var(--bg-subtle); }
   .asset-body { padding:13px 15px 15px; display:flex; flex-direction:column; flex:1; }
   .asset-title { margin:5px 0 6px; font-size:15px; font-weight:700; line-height:1.3; }
   .asset-desc { margin:0 0 11px; font-size:12.5px; color:var(--text-secondary); flex:1; }
@@ -180,11 +174,15 @@
 
   .modal-backdrop { position:fixed; inset:0; background:rgba(15,14,13,.56); display:none; align-items:center; justify-content:center; padding:14px; z-index:100; }
   .modal-backdrop.is-open { display:flex; }
-  .modal-dialog { width:100%; max-width:780px; max-height:90vh; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); display:flex; flex-direction:column; overflow:hidden; }
+  .modal-dialog { width:100%; max-width:860px; max-height:92vh; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); display:flex; flex-direction:column; overflow:hidden; }
   .modal-dialog.modal-md { max-width:560px; }
   .modal-header { padding:14px 18px; border-bottom:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between; gap:10px; }
   .modal-body { padding:16px 18px; overflow-y:auto; flex:1; }
   .modal-footer { padding:12px 18px; border-top:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .modal-stage-wrap { display:flex; justify-content:center; background:var(--bg-subtle); border:1px solid var(--border-subtle); border-radius:12px; overflow:hidden; }
+  .modal-live-frame { border:0; background:#fff; height:470px; width:100%; }
+  .modal-live-frame.vp-tablet { width:740px; max-width:100%; }
+  .modal-live-frame.vp-mobile { width:390px; max-width:100%; height:500px; border-left:4px solid var(--text-primary); border-right:4px solid var(--text-primary); }
   .wallet-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0 12px; }
   .wallet-opt { border:2px solid var(--border-subtle); background:var(--bg-page); border-radius:12px; padding:9px 11px; display:flex; align-items:center; gap:9px; text-align:left; }
   .wallet-opt.is-selected { border-color:var(--accent); background:var(--accent-soft); }
@@ -194,7 +192,7 @@
 
   .mobile-toggle, .mob-theme-sel { display:none; }
   @media (max-width:820px) {
-    .vp-switcher, .visitor-themes { display:none; }
+    .visitor-themes { display:none; }
     .mob-theme-sel { display:inline-flex; max-width:76px; padding:5px 6px; font-size:11.5px; }
     .mobile-toggle { display:inline-flex; }
     .upload-inputs { grid-template-columns:1fr; }
@@ -225,7 +223,8 @@
 <script>
 (() => {
   // === IndexedDB Automatic Engine ===
-  const DB_NAME = 'KaryaLinkOfflineDB_v5';
+  const DB_NAME = 'KaryaLinkOfflineDB_v6';
+  const SYNC_CH = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('karyalink_offline_sync_v6') : null;
   const openIDB = () => new Promise((res, rej) => {
     if (!window.indexedDB) return rej();
     const r = indexedDB.open(DB_NAME, 1);
@@ -237,9 +236,9 @@
     };
     r.onsuccess = () => res(r.result); r.onerror = () => rej();
   });
-  const idbPut = async (storeName, obj) => { try { const db = await openIDB(); await new Promise((res,rej)=>{ const tx=db.transaction(storeName,'readwrite'); tx.objectStore(storeName).put(obj); tx.oncomplete=res; tx.onerror=rej; }); return true; } catch { return false; } };
-  const idbGet = async (storeName, key) => { try { const db = await openIDB(); return await new Promise(res=>{ const r=db.transaction(storeName,'readonly').objectStore(storeName).get(key); r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }); } catch { return null; } };
-  const idbAll = async storeName => { try { const db = await openIDB(); return await new Promise(res=>{ const r=db.transaction(storeName,'readonly').objectStore(storeName).getAll(); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>res([]); }); } catch { return []; } };
+  const idbPut = async (s, obj) => { try { const db = await openIDB(); await new Promise((res,rej)=>{ const tx=db.transaction(s,'readwrite'); tx.objectStore(s).put(obj); tx.oncomplete=res; tx.onerror=rej; }); return true; } catch { return false; } };
+  const idbGet = async (s, key) => { try { const db = await openIDB(); return await new Promise(res=>{ const r=db.transaction(s,'readonly').objectStore(s).get(key); r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }); } catch { return null; } };
+  const idbAll = async s => { try { const db = await openIDB(); return await new Promise(res=>{ const r=db.transaction(s,'readonly').objectStore(s).getAll(); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>res([]); }); } catch { return []; } };
 
   // === PBKDF2-SHA256 Security & Anti-Brute-Force ===
   const randHex = (n=12) => { const a=new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase(); };
@@ -258,10 +257,10 @@
   let failCount = 0, lockedUntil = 0;
 
   const AVATAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#F4F0E8"/><path d="M32 96V56a28 28 0 0 1 56 0v40Z" fill="#1E1A17"/><path d="M39 96V56a21 21 0 0 1 42 0v40Z" fill="#C4532E"/><path d="M45 96V57a15 15 0 0 1 30 0v39Z" fill="#F4F0E8"/><circle cx="60" cy="54" r="10" fill="#C4532E"/></svg>`;
-  const TYPE_META = { game:'Game Playable', app:'Web App', apk:'Android APK', canva:'Canva Kit', sheet:'Spreadsheet', pptx:'PPTX Deck', prompt:'Prompt Pack', svg:'Vector SVG', pdf:'Dokumen PDF', audio:'Audio WAV/MP3', web:'Web HTML/CSS', zip:'Bundle ZIP' };
+  const TYPE_META = { web:'Live Web / HTML', game:'Game Playable', app:'Web App', apk:'Android APK', canva:'Canva Kit', sheet:'Spreadsheet', pptx:'PPTX Deck', prompt:'Prompt Pack', svg:'Vector SVG', pdf:'Dokumen PDF', audio:'Audio WAV/MP3', zip:'Bundle ZIP' };
   const STORAGE_RECS = [
     ['Cloudflare R2 (Rekomendasi)', '10 GB Gratis · 0 Biaya Egress', 'Terbaik untuk file besar (APK, ZIP, Audio, PPTX) dengan unduhan tanpa batas bandwidth.'],
-    ['Supabase (PostgreSQL + Storage)', '500 MB DB + 1 GB Storage Gratis', '100% Open Source + Row Level Security (RLS) untuk sinkronisasi E-Wallet & autentikasi server.'],
+    ['Supabase (PostgreSQL + Storage)', '500 MB DB + 1 GB Storage Gratis', 'Sinkronisasi publik otomatis — semua pengunjung tanpa login langsung melihat perubahan terbaru!'],
     ['Backblaze B2 (S3 API)', '10 GB Gratis', 'Penyimpanan arsip ZIP & aset media berukuran besar kompatibel S3.'],
     ['GitHub Releases', '2 GB per File Gratis', 'Cocok untuk distribusi open-source publik bersama GitHub Pages.']
   ];
@@ -285,15 +284,16 @@
   }
 
   let state = {
+    meta: { updatedAt:'', source:'IndexedDB Lokal' },
     auth: { session:null, ownerInit:false, email:'', salt:'', passHash:'', recHash:'' },
-    integ: { sbUrl:'', sbKey:'', sbAuto:false, discord:'', tgToken:'', tgChat:'', sheets:'', wa:'6281234567890' },
-    ui: { adminView:'studio', tab:'header', currency:'IDR', cat:'Semua', q:'', price:'all' },
+    integ: { sbUrl:'', sbKey:'', sbToken:'', sbEmail:'', sbSiteId:'default-store', sbAuto:false, discord:'', sheets:'', wa:'6281234567890' },
+    ui: { adminView:'studio', tab:'content', currency:'IDR', cat:'Semua', q:'', editId:null },
     theme: { palette:'atelier', cardLayout:'grid' },
     header: {
-      showAnn:true, annText:'Open Source MIT · Database IndexedDB & Cloud Sync · Pengunjung Mode Demo Aman · Promo: OPENSOURCE10',
-      creatorName:'Nusantara Craft Lab', tagline:'Etalase aset digital 12 format dengan ikon animasi, IndexedDB otomatis, dan perlindungan Anti-Hijack.',
+      showAnn:true, annText:'Open Source MIT · Auto Live URL Preview · Auto Sync Pengunjung Tanpa Login (public-config.json & Supabase)',
+      creatorName:'Nusantara Craft Lab', tagline:'Etalase aset digital 12 format + Live Preview otomatis untuk web/app URL, IndexedDB, Cloud Sync, dan Anti-Hijack.',
       bannerColor:'linear-gradient(125deg,#24373B,#5B3529 56%,#C4532E)', bannerH:156, bannerOv:.35,
-      bannerTitle:'Karya Digital Independen & Open Source', bannerSub:'Terhubung otomatis ke Database Lokal & Cloud Storage.', bannerCta:'Jelajahi Katalog'
+      bannerTitle:'Karya Digital Independen & Open Source', bannerSub:'Aset web URL otomatis Live Preview · Perubahan admin otomatis tayang ke pengunjung.', bannerCta:'Jelajahi Katalog'
     },
     community: {
       enabled:true, heading:'Gabung Komunitas Kreator & Open Source',
@@ -308,6 +308,7 @@
     visitorBar: { enabled:true, visitors:4287, online:18, plays:1942, downloads:874 },
     categories: ['Game & APK','Template Canva & PPTX','Sheet & Prompt','SVG & PDF','Audio & Web','Bundle ZIP'],
     assets: [
+      { id:'live-web', title:'Interactive SaaS & Portfolio Web App (Live Preview)', desc:'Contoh aset web interaktif dengan Live Preview otomatis di kartu & modal. Mendukung URL (GitHub Pages/Netlify/Vercel) atau kode HTML5 langsung (anti-blokir CSP).', cat:'Audio & Web', type:'web', fmt:'Live Web · Auto Preview', price:0, livePreview:true, webHtml:`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(135deg,#182428,#2D221D 55%,#4B2A20);color:#FAF8F5;min-height:100vh;padding:34px 28px;display:flex;align-items:center;justify-content:center}.shell{width:100%;max-width:780px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:32px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.pill{background:#34D399;color:#0F172A;font-weight:800;font-size:13px;padding:6px 14px;border-radius:99px}h1{margin:0 0 10px;font-size:38px;line-height:1.1}p{margin:0 0 22px;color:#DDD4C9;font-size:18px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tile{background:rgba(255,255,255,.08);border-radius:16px;padding:18px}.tile strong{display:block;font-size:26px;color:#F5B74F}.btn{margin-top:20px;border:none;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer;background:#C4532E;color:#fff}</style></head><body><div class="shell"><div class="top"><strong>✦ KaryaLink Live Web App</strong><span class="pill">● LIVE INTERACTIVE</span></div><h1>Pratinjau Website Langsung &amp; Responsif</h1><p>Aset web/game tampil hidup otomatis di kartu katalog dan bisa langsung diuji coba pengunjung tanpa login.</p><div class="grid"><div class="tile"><strong>99.9%</strong><span>Performa Cepat</span></div><div class="tile"><strong id="c2">12+</strong><span>Format Aset</span></div><div class="tile"><strong>0 Rp</strong><span>Open Source MIT</span></div></div><button class="btn" onclick="document.getElementById('c2').textContent=(parseInt(document.getElementById('c2').textContent)+1)+'+'">Coba Interaksi +1</button></div></body></html>` },
       { id:'astro', title:'Astro Dodger — Arcade HTML5', desc:'Mini-game arcade luar angkasa 60fps tanpa engine eksternal.', cat:'Game & APK', type:'game', fmt:'HTML5', price:0 },
       { id:'synth', title:'Pocket Beat Synth (OP-Mini)', desc:'Synthesizer & drum sequencer Web Audio API murni.', cat:'Audio & Web', type:'app', fmt:'Web App', price:45000 },
       { id:'canva', title:'Canva Editorial Carousel Kit', desc:'40 layout template Canva siap salin 1 klik.', cat:'Template Canva & PPTX', type:'canva', fmt:'Canva', price:39000 },
@@ -334,16 +335,110 @@
     ]
   };
 
-  let realBackup = null, stagedFiles = [];
+  let realBackup = null, stagedFiles = [], cloudTimer = null;
   const isOwner = () => state.auth.session?.role === 'owner';
   const isDemo = () => state.auth.session?.role === 'demo';
   const inStudio = () => isOwner() || isDemo();
   const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const fmtP = p => !p ? 'Gratis' : (state.ui.currency==='USD' ? '$'+Math.max(.5,p/16000).toFixed(2) : 'Rp '+Number(p).toLocaleString('id-ID'));
   const fmtB = b => b<1024?b+' B':(b/1024).toFixed(1)+' KB';
-  const toast = m => { const d=document.createElement('div'); d.className='toast'; d.textContent=m; document.getElementById('toastWrap').appendChild(d); setTimeout(()=>d.remove(),2700); };
+  const liveUrlOf = a => { const u = (a.embedUrl || a.externalUrl || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; };
+  const toast = m => { const d=document.createElement('div'); d.className='toast'; d.textContent=m; document.getElementById('toastWrap').appendChild(d); setTimeout(()=>d.remove(),2900); };
   const closeModal = () => { document.getElementById('mainModal').classList.remove('is-open'); document.getElementById('mainModalDialog').innerHTML=''; };
-  const saveDB = () => { if (!isDemo()) idbPut('kv', { k:'v5_state', val: JSON.parse(JSON.stringify({ ...state, auth: { ...state.auth, session: null } })) }); };
+
+  async function pushSupabaseNow() {
+    const i = state.integ;
+    if (!i.sbUrl || !i.sbKey) return { ok:false, msg:'URL & Anon Key Supabase belum diisi.' };
+    try {
+      const base = i.sbUrl.replace(/\/+$/,'');
+      const res = await fetch(`${base}/rest/v1/site_config?on_conflict=id`, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', apikey:i.sbKey, Authorization:`Bearer ${i.sbToken||i.sbKey}`, Prefer:'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ id:i.sbSiteId||'default-store', header:state.header, theme:state.theme, categories:state.categories, assets:state.assets, payments:{wallets:state.wallets}, community:state.community, updated_at:new Date().toISOString() })
+      });
+      if (!res.ok) return { ok:false, msg: res.status===401||res.status===403 ? 'Ditolak RLS: Login Supabase Auth dulu di tab DB & Cloud.' : `HTTP ${res.status}` };
+      state.meta.source = 'Supabase Cloud';
+      return { ok:true, msg:'Dipublikasikan ke Supabase — semua pengunjung otomatis melihat perubahan!' };
+    } catch (e) { return { ok:false, msg:'Gagal koneksi Supabase: '+e.message }; }
+  }
+
+  function downloadPublicConfig() {
+    const payload = {
+      schemaVersion: 6, generator:'KaryaLink Open Source (MIT)', publishedAt:new Date().toISOString(),
+      supabase: state.integ.sbUrl && state.integ.sbKey ? { url:state.integ.sbUrl, anonKey:state.integ.sbKey, siteId:state.integ.sbSiteId||'default-store' } : null,
+      header:state.header, theme:state.theme, categories:state.categories, assets:state.assets, community:state.community, wallets:state.wallets
+    };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)], { type:'application/json' }));
+    a.download = 'public-config.json'; a.click();
+    toast('public-config.json diunduh! Upload ke root repo GitHub agar semua pengunjung langsung melihat aset terbaru.');
+  }
+
+  function saveDB() {
+    if (isDemo()) return;
+    if (isOwner()) state.meta.updatedAt = new Date().toISOString();
+    const copy = JSON.parse(JSON.stringify({ ...state, auth: { ...state.auth, session: null } }));
+    idbPut('kv', { k:'v6_state', val: copy });
+    if (SYNC_CH && isOwner()) { try { SYNC_CH.postMessage({ type:'PUB', val: copy }); } catch {} }
+    if (isOwner() && state.integ.sbAuto && state.integ.sbUrl && state.integ.sbKey) {
+      clearTimeout(cloudTimer);
+      cloudTimer = setTimeout(() => { pushSupabaseNow(); }, 900);
+    }
+  }
+
+  if (SYNC_CH) {
+    SYNC_CH.onmessage = ev => {
+      if (ev.data?.type === 'PUB' && !inStudio()) {
+        const keepAuth = state.auth;
+        state = { ...state, ...ev.data.val, auth: keepAuth };
+        renderAll();
+      }
+    };
+  }
+
+  function openAssetPreview(id) {
+    const a = state.assets.find(x => x.id === id); if (!a) return;
+    const lu = liveUrlOf(a);
+    const lhtml = a.webHtml || '';
+    const dlg = document.getElementById('mainModalDialog'); dlg.className = 'modal-dialog';
+    let body = '';
+    if (lu || lhtml) {
+      body = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:7px 10px;background:var(--bg-subtle);border-radius:10px;font-size:11.5px">
+          <span style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span class="live-pill-dot"></span>${esc(lu || 'Live HTML5 Sandbox (Anti-Blokir CSP)')}</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <div class="segmented">
+              <button class="segmented-btn is-active" data-mvp="desktop">Desktop</button>
+              <button class="segmented-btn" data-mvp="tablet">Tablet</button>
+              <button class="segmented-btn" data-mvp="mobile">HP</button>
+            </div>
+            ${lu ? `<a class="btn btn-sm btn-secondary" href="${esc(lu)}" target="_blank" rel="noopener noreferrer">Buka Situs Asli ↗</a>` : ''}
+          </div>
+        </div>
+        <div class="modal-stage-wrap"><iframe id="mLiveFr" class="modal-live-frame" ${lu ? `src="${esc(lu)}"` : `srcdoc="${esc(lhtml)}"`} sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals" referrerpolicy="no-referrer"></iframe></div>
+        ${lu ? `<div style="margin-top:7px;font-size:11px;color:var(--text-muted)">💡 Jika pratinjau situs eksternal diblokir oleh header <code>frame-ancestors 'self'</code> (seperti arena.site), klik <strong>Buka Situs Asli ↗</strong> di atas.</div>` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap">
+          <span style="font-size:12.5px;color:var(--text-secondary)">${esc(a.desc)}</span>
+          <button class="btn btn-sm" id="mReload">↺ Muat Ulang</button>
+        </div>`;
+    } else {
+      body = `<div style="height:210px;border-radius:12px;overflow:hidden;margin-bottom:12px">${animArt(a.type)}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><span class="badge badge-accent">${esc(TYPE_META[a.type]||a.type)}</span><span class="badge">${esc(a.cat)}</span><span class="badge">${esc(a.fmt)}</span></div>
+        <p style="margin:0;font-size:13.5px;color:var(--text-secondary)">${esc(a.desc)}</p>`;
+    }
+    dlg.innerHTML = `<div class="modal-header"><div><strong>${esc(a.title)}</strong><div style="font-size:11.5px;color:var(--text-muted)">${esc(a.cat)} · ${esc(a.fmt)}</div></div><button class="btn btn-icon btn-ghost" id="xP">✕</button></div>
+      <div class="modal-body">${body}</div>
+      <div class="modal-footer"><strong>Harga: <span style="font-family:var(--font-mono)">${fmtP(a.price)}</span></strong>${!a.price ? `<button class="btn btn-secondary" id="pDl">↓ Unduh Gratis</button>` : `<button class="btn btn-primary" id="pBuy">Beli Aman via E-Wallet</button>`}</div>`;
+    document.getElementById('mainModal').classList.add('is-open');
+    document.getElementById('xP').onclick = closeModal;
+    document.getElementById('mReload')?.addEventListener('click', () => { const f=document.getElementById('mLiveFr'); if(f) { if(lu) f.src = lu; else f.srcdoc = lhtml; } });
+    dlg.querySelectorAll('[data-mvp]').forEach(b => b.onclick = () => {
+      dlg.querySelectorAll('[data-mvp]').forEach(x => x.classList.remove('is-active')); b.classList.add('is-active');
+      const f = document.getElementById('mLiveFr'); if(f) f.className = 'modal-live-frame vp-' + b.dataset.mvp;
+    });
+    document.getElementById('pDl')?.addEventListener('click', () => toast(`Mengunduh "${a.title}"!`));
+    document.getElementById('pBuy')?.addEventListener('click', () => { closeModal(); openCheckout([a.id]); });
+  }
 
   function renderTopbar() {
     const tb = document.getElementById('topbar');
@@ -369,12 +464,16 @@
       tb.innerHTML = `
         <div class="topbar-group"><button class="btn btn-icon mobile-toggle" id="mTog">☰</button><div class="brand-mark"><span class="brand-icon">⛓</span><span class="hide-xs">KaryaLink</span>${isDemo()?`<span class="badge badge-accent">🧪 Demo Sandbox</span>`:`<span class="badge badge-success">🛡 Pemilik</span>`}</div></div>
         <div class="topbar-group"><div class="segmented"><button class="segmented-btn ${state.ui.adminView==='studio'?'is-active':''}" data-av="studio">Studio</button><button class="segmented-btn ${state.ui.adminView==='preview'?'is-active':''}" data-av="preview">Pengunjung</button></div></div>
-        <div class="topbar-group"><button class="btn btn-sm btn-danger" id="lOut">${isDemo()?'Keluar Demo':'Keluar'}</button></div>`;
+        <div class="topbar-group">
+          ${isOwner()?`<button class="btn btn-sm btn-secondary hide-xs" id="pubBtn">🌐 Publish</button>`:''}
+          <button class="btn btn-sm btn-danger" id="lOut">${isDemo()?'Keluar Demo':'Keluar'}</button>
+        </div>`;
       tb.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{state.ui.adminView=b.dataset.av;renderAll();});
       document.getElementById('mTog').onclick=()=>document.getElementById('builderSidebar').classList.toggle('is-open');
+      document.getElementById('pubBtn')?.addEventListener('click', downloadPublicConfig);
       document.getElementById('lOut').onclick=()=>{
         if (isDemo() && realBackup) { state = realBackup; realBackup = null; toast('Keluar Mode Demo — Database asli tetap utuh.'); }
-        else { state.auth.session = null; toast('Sesi Pemilik ditutup.'); }
+        else { state.auth.session = null; toast('Sesi Pemilik ditutup — Semua perubahan tetap terlihat untuk pengunjung!'); }
         renderAll();
       };
     }
@@ -390,7 +489,7 @@
     vf.innerHTML = `
       ${state.header.showAnn?`<div class="sf-announcement">${esc(state.header.annText)}</div>`:''}
       <div class="sf-container">
-        <div class="visitor-bar"><div class="visitor-metrics"><span><span class="live-dot"></span>Online: <strong>${state.visitorBar.online}</strong></span><span>Pengunjung: <strong>${state.visitorBar.visitors.toLocaleString('id-ID')}</strong></span><span>Dimainkan: <strong>${state.visitorBar.plays}</strong></span><span>Unduhan: <strong>${state.visitorBar.downloads}</strong></span></div><span style="font-size:11px;color:var(--text-muted)">IndexedDB Auto-Sync · Anti-Hijack</span></div>
+        <div class="visitor-bar"><div class="visitor-metrics"><span><span class="live-dot"></span>Online: <strong>${state.visitorBar.online}</strong></span><span>Pengunjung: <strong>${state.visitorBar.visitors.toLocaleString('id-ID')}</strong></span><span>Dimainkan: <strong>${state.visitorBar.plays}</strong></span><span>Unduhan: <strong>${state.visitorBar.downloads}</strong></span></div><span style="font-size:11px;color:var(--text-muted)">Sumber: ${esc(state.meta.source||'IndexedDB')}</span></div>
         <header class="sf-header">
           <div class="sf-banner" style="min-height:${state.header.bannerH}px;background:${state.header.bannerColor}">
             <div class="sf-banner-ov" style="opacity:${state.header.bannerOv}"></div>
@@ -408,15 +507,30 @@
             </div>
           </div>
           <div class="asset-grid layout-${state.theme.cardLayout}">
-            ${list.map(a => `<article class="asset-card">
-              <div class="asset-thumb">${animArt(a.type)}<div class="asset-badges"><span class="type-pill">${TYPE_META[a.type]||a.type}</span></div></div>
-              <div class="asset-body">
-                <div style="display:flex;justify-content:space-between;font-size:11px"><strong style="color:var(--accent)">${esc(a.cat)}</strong><span style="color:var(--text-muted);font-family:var(--font-mono)">${esc(a.fmt)}</span></div>
-                <h2 class="asset-title">${esc(a.title)}</h2>
-                <p class="asset-desc">${esc(a.desc)}</p>
-                <div class="asset-footer"><span class="asset-price ${!a.price?'is-free':''}">${fmtP(a.price)}</span><div style="display:flex;gap:5px">${!a.price?`<button class="btn btn-sm btn-secondary" data-dl="${a.id}">Unduh</button>`:`<button class="btn btn-sm" data-cart="${a.id}">+</button><button class="btn btn-sm btn-primary" data-buy="${a.id}">Beli</button>`}</div></div>
-              </div>
-            </article>`).join('')}
+            ${list.map(a => {
+              const lu = liveUrlOf(a);
+              const lhtml = a.livePreview && a.webHtml ? a.webHtml : '';
+              const showLive = Boolean((lu && a.livePreview !== false) || lhtml);
+              return `<article class="asset-card">
+                <div class="asset-thumb" data-open="${esc(a.id)}">
+                  ${animArt(a.type)}
+                  ${showLive ? `<div class="live-layer">${lu ? `<iframe class="live-iframe-thumb" src="${esc(lu)}" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>` : `<iframe class="live-iframe-thumb" srcdoc="${esc(lhtml)}" loading="lazy" tabindex="-1" sandbox="allow-scripts"></iframe>`}</div>` : ''}
+                  <div class="asset-badges">${showLive ? `<span class="live-pill"><span class="live-pill-dot"></span> LIVE PREVIEW</span>` : `<span class="type-pill">${TYPE_META[a.type]||a.type}</span>`}</div>
+                </div>
+                <div class="asset-body">
+                  <div style="display:flex;justify-content:space-between;font-size:11px"><strong style="color:var(--accent)">${esc(a.cat)}</strong><span style="color:var(--text-muted);font-family:var(--font-mono)">${esc(a.fmt)}</span></div>
+                  <h2 class="asset-title">${esc(a.title)}</h2>
+                  <p class="asset-desc">${esc(a.desc)}</p>
+                  <div class="asset-footer">
+                    <span class="asset-price ${!a.price?'is-free':''}">${fmtP(a.price)}</span>
+                    <div style="display:flex;gap:5px">
+                      <button class="btn btn-sm" data-open="${esc(a.id)}">${showLive ? '▶ Live' : 'Lihat'}</button>
+                      ${!a.price?`<button class="btn btn-sm btn-secondary" data-dl="${esc(a.id)}">Unduh</button>`:`<button class="btn btn-sm" data-cart="${esc(a.id)}">+</button><button class="btn btn-sm btn-primary" data-buy="${esc(a.id)}">Beli</button>`}
+                    </div>
+                  </div>
+                </div>
+              </article>`;
+            }).join('')}
           </div>
         </section>
 
@@ -439,6 +553,7 @@
     vf.querySelectorAll('[data-lay]').forEach(b=>b.onclick=()=>{state.theme.cardLayout=b.dataset.lay;saveDB();renderStorefront();});
     const qi = vf.querySelector('#sfQ');
     qi.oninput=e=>{const p=e.target.selectionStart;state.ui.q=e.target.value;renderStorefront();const n=vf.querySelector('#sfQ');n.focus();n.setSelectionRange(p,p);};
+    vf.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openAssetPreview(el.dataset.open));
     vf.querySelectorAll('[data-cart]').forEach(b=>b.onclick=()=>{if(!state.cart.includes(b.dataset.cart))state.cart.push(b.dataset.cart);renderTopbar();toast('Masuk keranjang!');});
     vf.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>openCheckout([b.dataset.buy]));
     vf.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>toast('Mengunduh aset gratis!'));
@@ -452,7 +567,6 @@
     });
   }
 
-  // === Hardened Auth Modal: Visitor Demo Default + Owner PBKDF2 (ZERO visible password!) ===
   function openAuthModal() {
     let tab = 'demo';
     const dlg = document.getElementById('mainModalDialog'); dlg.className='modal-dialog modal-md';
@@ -467,11 +581,11 @@
           ${tab==='demo' ? `
             <div class="builder-section" style="border-color:var(--accent-secondary)">
               <strong style="color:var(--accent-secondary)">🧪 Mode Demo Sandbox (Aman untuk Pengunjung)</strong>
-              <span style="font-size:12px;color:var(--text-secondary)">Uji coba tampilan Studio secara sementara. Nomor E-Wallet asli, Database, dan Pengaturan Keamanan tetap <strong>terkunci otomatis</strong>.</span>
+              <span style="font-size:12px;color:var(--text-secondary)">Menampilkan katalog terbaru dari database, namun semua uji edit di Mode Demo <strong>bersifat sementara</strong> &amp; tidak mengubah data asli, E-Wallet, atau Cloud DB.</span>
               <button class="btn btn-secondary" id="goDemo">▶ Masuk Mode Demo Studio (Sandbox)</button>
             </div>
           ` : !state.auth.ownerInit ? `
-            <div class="builder-section" style="border-color:var(--accent);font-size:12px"><strong>🛡 Aktivasi Pemilik Pertama Kali:</strong> Buat Email &amp; Kata Sandi rahasia (min. 8 karakter). Setelah aktif, halaman aktivasi ini terkunci permanen (anti-pembajakan).</div>
+            <div class="builder-section" style="border-color:var(--accent);font-size:12px"><strong>🛡 Aktivasi Pemilik Pertama Kali:</strong> Buat Email &amp; Kata Sandi rahasia (min. 8 karakter). Perubahan yang dibuat Pemilik otomatis tersimpan dan tampil untuk semua pengunjung.</div>
             <form id="fSetup" autocomplete="off" style="display:grid;gap:9px">
               <div class="field"><label>Email Pemilik *</label><input id="oMail" type="email" required placeholder="owner@domainmu.id"></div>
               <div class="field"><label>Kata Sandi Rahasia (Min 8 karakter) *</label><input id="oPw" type="password" minlength="8" required placeholder="••••••••"></div>
@@ -480,14 +594,13 @@
               <button class="btn btn-primary">🔒 Aktifkan Akun Pemilik (PBKDF2-SHA256)</button>
             </form>
           ` : `
-            ${locked ? `<div class="builder-section" style="border-color:var(--danger);color:var(--danger);font-size:12px">⛔ Login dikunci sementara (Anti-Brute-Force). Coba lagi dalam ${Math.ceil((lockedUntil-Date.now())/1000)} detik.</div>` : ''}
+            ${locked ? `<div class="builder-section" style="border-color:var(--danger);color:var(--danger);font-size:12px">⛔ Login dikunci sementara. Coba lagi dalam ${Math.ceil((lockedUntil-Date.now())/1000)} detik.</div>` : ''}
             <form id="fLogin" autocomplete="off" style="display:grid;gap:9px">
               <div class="field"><label>Email Pemilik</label><input id="lMail" type="email" required ${locked?'disabled':''}></div>
               <div class="field"><label>Kata Sandi Pemilik</label><input id="lPw" type="password" required placeholder="••••••••" ${locked?'disabled':''}></div>
               <div id="lEr" style="font-size:12px;color:var(--danger);font-weight:600;display:none"></div>
               <button class="btn btn-primary" ${locked?'disabled':''}>🔒 Verifikasi &amp; Masuk Pemilik</button>
             </form>
-            <span style="font-size:11px;color:var(--text-muted)">Kata sandi tidak pernah ditampilkan. Dilindungi PBKDF2-SHA256 &amp; kunci 5x salah.</span>
           `}
         </div>`;
       document.getElementById('mainModal').classList.add('is-open');
@@ -495,9 +608,10 @@
       dlg.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{tab=b.dataset.at;draw();});
       document.getElementById('goDemo')?.addEventListener('click', ()=>{
         realBackup = JSON.parse(JSON.stringify(state));
+        state = JSON.parse(JSON.stringify(state));
         state.auth.session = { role:'demo', id:'Pengunjung Demo' };
-        state.ui.adminView = 'studio'; state.ui.tab = 'header';
-        closeModal(); renderAll(); toast('Mode Demo Sandbox aktif!');
+        state.ui.adminView = 'studio'; state.ui.tab = 'content';
+        closeModal(); renderAll(); toast('Mode Demo Sandbox aktif (menampilkan katalog terbaru)!');
       });
       document.getElementById('fSetup')?.addEventListener('submit', async e=>{
         e.preventDefault();
@@ -505,8 +619,8 @@
         if(pw!==cf){ er.textContent='Konfirmasi kata sandi tidak cocok.'; er.style.display='block'; return; }
         const salt=randHex(16), ph=await pbkdf2Hex(pw,salt), rec='REC-'+randHex(6), rh=await pbkdf2Hex(rec,salt);
         state.auth={ session:{role:'owner',id:em}, ownerInit:true, email:em, salt, passHash:ph, recHash:rh };
-        state.ui.adminView='studio'; saveDB();
-        dlg.innerHTML=`<div class="modal-header"><strong>✓ Pemilik Aktif · Simpan Kode Pemulihan</strong><button class="btn btn-icon btn-ghost" id="rX">✕</button></div><div class="modal-body" style="display:grid;gap:10px"><div class="code-block" style="text-align:center;font-weight:800;font-size:15px">${rec}</div><span style="font-size:12px;color:var(--text-secondary)">Simpan kode pemulihan ini (tampil 1x saja). Data otomatis tersimpan di IndexedDB!</span></div><div class="modal-footer"><button class="btn btn-primary" id="rGo">Masuk Studio Pemilik</button></div>`;
+        state.ui.adminView='studio'; state.ui.tab='content'; saveDB();
+        dlg.innerHTML=`<div class="modal-header"><strong>✓ Pemilik Aktif · Simpan Kode Pemulihan</strong><button class="btn btn-icon btn-ghost" id="rX">✕</button></div><div class="modal-body" style="display:grid;gap:10px"><div class="code-block" style="text-align:center;font-weight:800;font-size:15px">${rec}</div><span style="font-size:12px;color:var(--text-secondary)">Simpan kode pemulihan ini (tampil 1x saja). Semua editan Anda langsung tersimpan untuk pengunjung!</span></div><div class="modal-footer"><button class="btn btn-primary" id="rGo">Masuk Studio Pemilik</button></div>`;
         document.getElementById('rX').onclick=document.getElementById('rGo').onclick=()=>{closeModal();renderAll();};
       });
       document.getElementById('fLogin')?.addEventListener('submit', async e=>{
@@ -558,10 +672,10 @@
     const sb = document.getElementById('builderSidebar');
     if (!inStudio()) { sb.innerHTML=''; return; }
     const t = state.ui.tab;
-    const tabs = [['header','Header'],['content','Isi'],['database','DB & Cloud'],['security','Keamanan']];
+    const tabs = [['content','Isi & URL'],['header','Header'],['database','DB & Cloud'],['security','Keamanan']];
     const banner = isDemo()
-      ? `<div style="padding:8px 12px;background:var(--accent-soft);font-size:11.5px;color:var(--accent);font-weight:700">🧪 Mode Demo Sandbox — Tidak disimpan ke Database &amp; E-Wallet terkunci.</div>`
-      : `<div style="padding:7px 12px;background:var(--accent-secondary-soft);font-size:11px;color:var(--accent-secondary);font-weight:700">🛡 Pemilik Terenkripsi · DB IndexedDB Aktif ✓</div>`;
+      ? `<div style="padding:8px 12px;background:var(--accent-soft);font-size:11.5px;color:var(--accent);font-weight:700">🧪 Mode Demo Sandbox — Menampilkan katalog terbaru, tapi editan demo tidak disimpan ke DB asli.</div>`
+      : `<div style="padding:7px 12px;background:var(--accent-secondary-soft);font-size:11px;color:var(--accent-secondary);font-weight:700">🛡 Pemilik Terenkripsi · Perubahan Tersimpan Otomatis ✓</div>`;
 
     let body = '';
     if (t==='header') {
@@ -571,29 +685,65 @@
         <div class="field"><label>Bio</label><textarea id="hB">${esc(state.header.tagline)}</textarea></div>
       </div>`;
     } else if (t==='content') {
-      body = `<div class="builder-section"><h4 class="builder-section-title">Tambah Aset Baru</h4>
-        <form id="fAdd" style="display:grid;gap:7px">
-          <input id="nT" type="text" required placeholder="Judul aset..." style="padding:6px 8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-surface);font-size:12px">
-          <div class="field-row"><select id="nTp" style="padding:6px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-surface);font-size:12px">${Object.entries(TYPE_META).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="nP" type="number" value="25000" min="0" style="padding:6px 8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-surface);font-size:12px"></div>
-          <button class="btn btn-sm btn-primary">+ Simpan ke DB</button>
-        </form>
-      </div>`;
+      const ed = state.ui.editId ? state.assets.find(x => x.id === state.ui.editId) : null;
+      body = `${ed ? `
+        <div class="builder-section" style="border-color:var(--accent)">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h4 class="builder-section-title">Edit: ${esc(ed.title)}</h4><button class="btn btn-sm btn-ghost" id="edDone">Selesai</button></div>
+          <div class="field"><label>Judul</label><input id="eT" type="text" value="${esc(ed.title)}"></div>
+          <div class="field-row">
+            <div class="field"><label>Harga (IDR)</label><input id="eP" type="number" min="0" value="${ed.price}"></div>
+            <div class="field"><label>Format</label><select id="eTp">${Object.entries(TYPE_META).map(([k,v])=>`<option value="${k}" ${ed.type===k?'selected':''}>${v}</option>`).join('')}</select></div>
+          </div>
+          <div class="field"><label>🌐 URL Live Preview (mis: https://...arena.site/)</label><input id="eU" type="url" value="${esc(ed.embedUrl||'')}" placeholder="https://..."></div>
+          <div class="toggle-row"><span>Live Preview Otomatis di Kartu</span><input id="eLp" type="checkbox" ${ed.livePreview!==false?'checked':''}></div>
+          ${/^https?:\/\//i.test(ed.embedUrl||'') ? `<div class="admin-mini-live"><iframe class="live-iframe-thumb" src="${esc(ed.embedUrl)}" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin"></iframe></div>`:''}
+          <div class="field"><label>Deskripsi</label><textarea id="eD">${esc(ed.desc)}</textarea></div>
+        </div>` : ''}
+        <div class="builder-section">
+          <h4 class="builder-section-title">➕ Tambah Aset Baru / Live URL</h4>
+          <form id="fAdd" style="display:grid;gap:7px">
+            <input id="nT" type="text" required placeholder="Judul aset (mis: Arena Web App)..." style="padding:6px 8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-surface);font-size:12px">
+            <div class="field-row"><select id="nTp" style="padding:6px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-surface);font-size:12px">${Object.entries(TYPE_META).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="nP" type="number" value="0" min="0" style="padding:6px 8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-surface);font-size:12px"></div>
+            <input id="nU" type="url" placeholder="🌐 URL Live Preview (mis: https://...arena.site/)" style="padding:6px 8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-surface);font-size:12px">
+            <div class="toggle-row"><span>Aktifkan Live Preview Otomatis</span><input id="nLp" type="checkbox" checked></div>
+            <div id="nMini" style="display:none"></div>
+            <textarea id="nD" placeholder="Deskripsi singkat..." style="padding:6px 8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-surface);font-size:12px;min-height:44px"></textarea>
+            <button class="btn btn-sm btn-primary">+ Simpan Aset ke DB</button>
+          </form>
+        </div>
+        <div class="builder-section">
+          <h4 class="builder-section-title">Daftar Aset (${state.assets.length})</h4>
+          <div class="builder-list">
+            ${state.assets.map(a=>`<div class="builder-item"><div class="builder-item-info"><div class="builder-item-title">${a.embedUrl?'🌐 ':''}${esc(a.title)}</div><div class="builder-item-sub">${esc(TYPE_META[a.type]||a.type)} · ${fmtP(a.price)}</div></div><div style="display:flex;gap:4px"><button class="btn btn-sm" data-ed="${esc(a.id)}">✎</button><button class="btn btn-sm btn-danger" data-dl-a="${esc(a.id)}">×</button></div></div>`).join('')}
+          </div>
+        </div>`;
     } else if (t==='database') {
       body = isDemo()
-        ? `<div class="builder-section" style="border-color:var(--accent);text-align:center;padding:22px"><strong>🔒 Database &amp; Storage Terkunci di Mode Demo</strong><span style="font-size:12px;color:var(--text-secondary)">Hanya Pemilik terotorisasi yang dapat mengelola IndexedDB, Supabase Cloud, Storage, &amp; Webhooks.</span></div>`
-        : `<div class="builder-section" style="border-color:var(--accent-secondary)"><h4 class="builder-section-title">🗄 Database IndexedDB &amp; Snapshot</h4>
+        ? `<div class="builder-section" style="border-color:var(--accent);text-align:center;padding:22px"><strong>🔒 Database &amp; Publikasi Terkunci di Mode Demo</strong><span style="font-size:12px;color:var(--text-secondary)">Hanya Pemilik yang dapat mempublikasikan ke pengunjung &amp; mengelola Cloud DB.</span></div>`
+        : `<div class="builder-section" style="border-color:var(--accent)">
+            <h4 class="builder-section-title">🌐 Publikasikan ke Semua Pengunjung (Tanpa Login)</h4>
+            <span style="font-size:11.5px;color:var(--text-secondary)">Upload <code>public-config.json</code> ke repo GitHub Pages Anda atau aktifkan Supabase Auto-Sync di bawah agar setiap pengunjung tanpa login langsung melihat aset terbaru.</span>
+            <button class="btn btn-sm btn-secondary" id="dlPub">⬇ Unduh public-config.json (Publish GitHub)</button>
+          </div>
+          <div class="builder-section" style="border-color:var(--accent-secondary)"><h4 class="builder-section-title">🗄 Database IndexedDB &amp; Snapshot</h4>
             <button class="btn btn-sm btn-secondary" id="mkSnap">💾 Buat Snapshot Anti-Bug</button>
             <div id="snapBox" class="builder-list"></div>
+          </div>
+          <div class="builder-section"><h4 class="builder-section-title">☁️ Cloud DB Publik (Supabase)</h4>
+            <div class="field"><label>Supabase Project URL</label><input id="sbU" type="url" value="${esc(state.integ.sbUrl)}" placeholder="https://xxxx.supabase.co"></div>
+            <div class="field"><label>Supabase Anon Key</label><input id="sbK" type="password" value="${esc(state.integ.sbKey)}" placeholder="eyJhbGci..."></div>
+            <div class="field-row">
+              <input id="sbEm" type="email" value="${esc(state.integ.sbEmail)}" placeholder="Email Auth Supabase" style="padding:6px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-surface);font-size:11.5px">
+              <input id="sbPw" type="password" placeholder="Sandi Auth" style="padding:6px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-surface);font-size:11.5px">
+            </div>
+            <button class="btn btn-sm" id="sbLoginBtn">🔑 Login Supabase Auth ${state.integ.sbToken?'(Aktif ✓)':''}</button>
+            <div class="toggle-row"><span>Auto-Sync Publik saat Edit</span><input id="sbAuto" type="checkbox" ${state.integ.sbAuto?'checked':''}></div>
+            <button class="btn btn-sm btn-primary" id="sbPush">↑ Publikasikan ke Supabase Sekarang</button>
           </div>
           <div class="builder-section"><h4 class="builder-section-title">📦 Rekomendasi Storage Gratis Besar</h4>
             ${STORAGE_RECS.map(([n,q,d])=>`<div class="builder-item" style="flex-direction:column;align-items:flex-start;gap:3px"><strong style="font-size:12px">${n}</strong><span style="font-size:11px;font-weight:700;color:var(--accent)">${q}</span><span style="font-size:11px;color:var(--text-secondary)">${d}</span></div>`).join('')}
           </div>
-          <div class="builder-section"><h4 class="builder-section-title">📁 File Biner di Storage DB</h4><div id="fileBox" class="builder-list"></div></div>
-          <div class="builder-section"><h4 class="builder-section-title">☁️ Supabase &amp; Webhooks (Discord/Telegram/Sheets)</h4>
-            <div class="field"><label>Supabase URL</label><input id="sbU" type="url" value="${esc(state.integ.sbUrl)}" placeholder="https://xxxx.supabase.co"></div>
-            <div class="field"><label>Discord Webhook URL</label><input id="whD" type="url" value="${esc(state.integ.discord)}" placeholder="https://discord.com/api/webhooks/..."></div>
-            <div class="field"><label>Google Sheets Apps Script URL</label><input id="whS" type="url" value="${esc(state.integ.sheets)}" placeholder="https://script.google.com/macros/s/..."></div>
-          </div>`;
+          <div class="builder-section"><h4 class="builder-section-title">📁 File Biner di Storage DB</h4><div id="fileBox" class="builder-list"></div></div>`;
     } else if (t==='security') {
       body = isDemo()
         ? `<div class="builder-section" style="border-color:var(--accent);text-align:center;padding:22px"><strong>🔒 E-Wallet &amp; Keamanan Terkunci di Mode Demo</strong><span style="font-size:12px;color:var(--text-secondary)">Nomor DANA, GoPay, ShopeePay, PayPal &amp; sandi Pemilik terlindungi dari pengunjung.</span></div>`
@@ -605,12 +755,42 @@
     sb.innerHTML = `${banner}<div class="builder-tabs">${tabs.map(([id,l])=>`<button class="builder-tab ${t===id?'is-active':''}" data-bt="${id}">${l}</button>`).join('')}</div><div class="builder-scroll">${body}</div>`;
     sb.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{state.ui.tab=b.dataset.bt;renderBuilder();});
     if(t==='header'){ sb.querySelector('#bT').oninput=e=>{state.header.bannerTitle=e.target.value;saveDB();renderStorefront();}; sb.querySelector('#hN').oninput=e=>{state.header.creatorName=e.target.value;saveDB();renderStorefront();}; sb.querySelector('#hB').oninput=e=>{state.header.tagline=e.target.value;saveDB();renderStorefront();}; }
-    if(t==='content'){ sb.querySelector('#fAdd').onsubmit=e=>{ e.preventDefault(); const tp=sb.querySelector('#nTp').value; state.assets.unshift({id:'a-'+Date.now(),title:sb.querySelector('#nT').value,desc:'Aset tersimpan di DB.',cat:state.categories[0],type:tp,fmt:TYPE_META[tp],price:+sb.querySelector('#nP').value||0}); saveDB(); renderAll(); toast('Aset tersimpan di IndexedDB!'); }; }
+    if(t==='content'){
+      sb.querySelector('#edDone')?.addEventListener('click', ()=>{ state.ui.editId=null; renderBuilder(); });
+      const bindEd = (sel, fn) => sb.querySelector(sel)?.addEventListener('input', e => { const a=state.assets.find(x=>x.id===state.ui.editId); if(a){ fn(a,e.target.value); saveDB(); renderStorefront(); } });
+      bindEd('#eT', (a,v)=>a.title=v); bindEd('#eP', (a,v)=>a.price=+v||0); bindEd('#eD', (a,v)=>a.desc=v);
+      bindEd('#eU', (a,v)=>{ const u=v.trim(); a.embedUrl=/^https?:\/\//i.test(u)?u:''; if(a.embedUrl) a.livePreview=true; });
+      sb.querySelector('#eTp')?.addEventListener('change', e=>{ const a=state.assets.find(x=>x.id===state.ui.editId); if(a){ a.type=e.target.value; saveDB(); renderAll(); } });
+      sb.querySelector('#eLp')?.addEventListener('change', e=>{ const a=state.assets.find(x=>x.id===state.ui.editId); if(a){ a.livePreview=e.target.checked; saveDB(); renderStorefront(); } });
+      const nu = sb.querySelector('#nU'), nm = sb.querySelector('#nMini'), nl = sb.querySelector('#nLp');
+      const updMini = () => { const u=(nu?.value||'').trim(); if(/^https?:\/\//i.test(u)&&nl?.checked){ nm.style.display='block'; nm.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--accent-secondary);margin-bottom:4px">● Live Preview Otomatis</div><div class="admin-mini-live"><iframe class="live-iframe-thumb" src="${esc(u)}" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin"></iframe></div>`; } else { nm.style.display='none'; nm.innerHTML=''; } };
+      nu?.addEventListener('input', updMini); nl?.addEventListener('change', updMini);
+      sb.querySelector('#fAdd').onsubmit = e => {
+        e.preventDefault();
+        const tp = sb.querySelector('#nTp').value, u = (nu.value||'').trim(), isUrl = /^https?:\/\//i.test(u), lp = Boolean(nl.checked);
+        state.assets.unshift({ id:'a-'+Date.now(), title:sb.querySelector('#nT').value.trim(), desc:sb.querySelector('#nD').value.trim()||'Aset digital terbaru.', cat:isUrl?'Audio & Web':state.categories[0], type:tp, fmt:isUrl?'Live Web · Auto Preview':TYPE_META[tp], price:+sb.querySelector('#nP').value||0, embedUrl:isUrl?u:'', livePreview:isUrl?lp:false });
+        saveDB(); renderAll(); toast(isUrl?'Aset Live Preview tersimpan & tampil untuk pengunjung!':'Aset tersimpan di Database!');
+      };
+      sb.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{ state.ui.editId=b.dataset.ed; renderBuilder(); });
+      sb.querySelectorAll('[data-dl-a]').forEach(b=>b.onclick=()=>{ state.assets=state.assets.filter(x=>x.id!==b.dataset.dlA); if(state.ui.editId===b.dataset.dlA) state.ui.editId=null; saveDB(); renderAll(); toast('Aset dihapus.'); });
+    }
     if(t==='database' && isOwner()){
-      sb.querySelector('#mkSnap').onclick=async()=>{ await idbPut('snaps',{id:'s-'+Date.now(),at:new Date().toISOString().slice(0,16).replace('T',' '),data:JSON.parse(JSON.stringify(state))}); toast('Snapshot tersimpan!'); renderBuilder(); };
-      sb.querySelector('#sbU').oninput=e=>{state.integ.sbUrl=e.target.value;saveDB();};
-      sb.querySelector('#whD').oninput=e=>{state.integ.discord=e.target.value;saveDB();};
-      sb.querySelector('#whS').oninput=e=>{state.integ.sheets=e.target.value;saveDB();};
+      sb.querySelector('#dlPub').onclick = downloadPublicConfig;
+      sb.querySelector('#mkSnap').onclick = async()=>{ await idbPut('snaps',{id:'s-'+Date.now(),at:new Date().toISOString().slice(0,16).replace('T',' '),data:JSON.parse(JSON.stringify(state))}); toast('Snapshot tersimpan!'); renderBuilder(); };
+      sb.querySelector('#sbU').oninput=e=>{state.integ.sbUrl=e.target.value.trim();saveDB();};
+      sb.querySelector('#sbK').oninput=e=>{state.integ.sbKey=e.target.value.trim();saveDB();};
+      sb.querySelector('#sbAuto').onchange=e=>{state.integ.sbAuto=e.target.checked;saveDB();};
+      sb.querySelector('#sbLoginBtn').onclick=async()=>{
+        const i=state.integ, em=sb.querySelector('#sbEm').value.trim(), pw=sb.querySelector('#sbPw').value;
+        if(!i.sbUrl||!i.sbKey||!em||!pw) return toast('Isi URL, Anon Key, Email & Sandi Supabase Auth.');
+        try {
+          const r = await fetch(`${i.sbUrl.replace(/\/+$/,'')}/auth/v1/token?grant_type=password`, { method:'POST', headers:{'Content-Type':'application/json',apikey:i.sbKey}, body:JSON.stringify({email:em,password:pw}) });
+          const d = await r.json().catch(()=>({}));
+          if(!r.ok||!d.access_token) return toast(d.error_description||'Login Supabase Auth gagal.');
+          state.integ.sbToken=d.access_token; state.integ.sbEmail=em; saveDB(); renderBuilder(); toast('Login Supabase Auth berhasil!');
+        } catch(err){ toast('Gagal menghubungi Supabase: '+err.message); }
+      };
+      sb.querySelector('#sbPush').onclick=async()=>{ const r=await pushSupabaseNow(); toast(r.msg); saveDB(); renderAll(); };
       idbAll('snaps').then(list=>{ const box=sb.querySelector('#snapBox'); if(box) box.innerHTML=list.slice(-4).reverse().map(s=>`<div class="builder-item"><span style="font-size:11px">Backup ${s.at}</span></div>`).join('')||'<span style="font-size:11px;color:var(--text-muted)">Belum ada snapshot.</span>'; });
       idbAll('files').then(list=>{ const box=sb.querySelector('#fileBox'); if(box) box.innerHTML=list.slice(-5).reverse().map(f=>`<div class="builder-item"><span style="font-family:var(--font-mono);font-size:11px">${esc(f.name)} (${fmtB(f.size)})</span></div>`).join('')||'<span style="font-size:11px;color:var(--text-muted)">Belum ada file biner di DB.</span>'; });
     }
@@ -624,13 +804,46 @@
   document.getElementById('mainModal').onclick = e => { if(e.target.id==='mainModal') closeModal(); };
   window.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
 
-  // Boot automatically from IndexedDB!
-  idbGet('kv', 'v5_state').then(rec => {
+  // Boot: IndexedDB -> public-config.json -> Supabase Cloud (Auto for all visitors without login!)
+  (async () => {
+    const rec = await idbGet('kv', 'v6_state');
     if (rec && rec.val) {
       state = { ...state, ...rec.val, auth: { ...state.auth, ...(rec.val.auth||{}), session: null } };
     }
+    if (window.location.protocol !== 'file:') {
+      try {
+        const pr = await fetch('./public-config.json?v=' + Date.now(), { cache:'no-store' });
+        if (pr.ok) {
+          const pd = await pr.json();
+          if (pd.supabase?.url && pd.supabase?.anonKey) {
+            state.integ.sbUrl = state.integ.sbUrl || pd.supabase.url;
+            state.integ.sbKey = state.integ.sbKey || pd.supabase.anonKey;
+          }
+          if (pd.publishedAt && (!state.meta.updatedAt || Date.parse(pd.publishedAt) > Date.parse(state.meta.updatedAt))) {
+            if (pd.header) state.header = { ...state.header, ...pd.header };
+            if (Array.isArray(pd.assets)) state.assets = pd.assets;
+            if (pd.wallets) state.wallets = { ...state.wallets, ...pd.wallets };
+            state.meta = { updatedAt: pd.publishedAt, source: 'public-config.json' };
+          }
+        }
+      } catch {}
+      if (state.integ.sbUrl && state.integ.sbKey) {
+        try {
+          const base = state.integ.sbUrl.replace(/\/+$/,'');
+          const sr = await fetch(`${base}/rest/v1/site_config?id=eq.${encodeURIComponent(state.integ.sbSiteId||'default-store')}&select=*`, { headers:{ apikey:state.integ.sbKey, Authorization:`Bearer ${state.integ.sbKey}` } });
+          if (sr.ok) {
+            const rows = await sr.json();
+            if (rows[0]) {
+              if (rows[0].header) state.header = { ...state.header, ...rows[0].header };
+              if (Array.isArray(rows[0].assets)) state.assets = rows[0].assets;
+              state.meta = { updatedAt: rows[0].updated_at || new Date().toISOString(), source: 'Supabase Cloud' };
+            }
+          }
+        } catch {}
+      }
+    }
     renderAll();
-  });
+  })();
 })();
 </script>
 </body>

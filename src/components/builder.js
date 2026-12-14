@@ -1,7 +1,7 @@
 import { UI_ICONS } from '../data/assets.js';
 import { ASSET_TYPE_META, formatPrice, HTML_WIDGET_PRESETS, store } from '../state/store.js';
 import { copyText, detectAssetTypeFromFile, escapeHtml, formatBytes, showToast } from '../utils/dom.js';
-import { exportOrdersCsv } from '../utils/exporter.js';
+import { exportOrdersCsv, exportPublicConfigJson } from '../utils/exporter.js';
 import { derivePasswordHash, generateLicenseKey, generateRandomHex } from '../utils/security.js';
 import {
   dbDeleteFile,
@@ -17,6 +17,7 @@ import {
   GOOGLE_SHEETS_APPS_SCRIPT,
   notifyExternalApps,
   pullStateFromSupabase,
+  signInSupabaseAdmin,
   syncStateToSupabase,
   uploadFileToSupabaseStorage
 } from '../services/cloudSync.js';
@@ -135,6 +136,23 @@ export function renderBuilderPanel(container, { onLiveUpdate, onFullRender }) {
             <div class="field"><label>Harga (IDR)</label><input type="number" id="editAssetPrice" value="${editingAsset.priceIdr}" min="0" step="1000" /></div>
             <div class="field"><label>Kategori</label><select id="editAssetCat">${state.categories.map(c => `<option value="${escapeHtml(c)}" ${editingAsset.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select></div>
           </div>
+          <div class="field-row">
+            <div class="field"><label>Format</label><select id="editAssetType">${Object.entries(ASSET_TYPE_META).map(([k, m]) => `<option value="${k}" ${editingAsset.type === k ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('')}</select></div>
+            <div class="field"><label>Label Format</label><input type="text" id="editAssetFormat" value="${escapeHtml(editingAsset.formatLabel || '')}" /></div>
+          </div>
+          <div class="field">
+            <label>🌐 URL Live Preview / Embed (Otomatis Tampil Langsung)</label>
+            <input type="url" id="editAssetUrl" value="${escapeHtml(editingAsset.embedUrl || editingAsset.externalUrl || '')}" placeholder="https://...arena.site/ atau URL web/app" />
+          </div>
+          <div class="toggle-row">
+            <span>Aktifkan Live Preview Otomatis di Kartu</span>
+            <label class="switch"><input type="checkbox" id="editAssetLivePreview" ${editingAsset.livePreview !== false ? 'checked' : ''} /><span class="switch-slider"></span></label>
+          </div>
+          ${/^https?:\/\//i.test(editingAsset.embedUrl || editingAsset.externalUrl || '') ? `
+            <div class="admin-live-preview-box">
+              <iframe class="live-preview-iframe" src="${escapeHtml(editingAsset.embedUrl || editingAsset.externalUrl)}" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin"></iframe>
+            </div>
+          ` : ''}
           <div class="field"><label>Deskripsi</label><textarea id="editAssetDesc">${escapeHtml(editingAsset.description)}</textarea></div>
         </div>
       ` : ''}
@@ -142,23 +160,36 @@ export function renderBuilderPanel(container, { onLiveUpdate, onFullRender }) {
       <div class="builder-section">
         <div class="builder-section-head">
           <h4 class="builder-section-title">Aset Digital (${state.assets.length})</h4>
-          <button type="button" class="btn btn-sm btn-primary" id="toggleAddAssetFormBtn">${UI_ICONS.plus} Aset / Multi-Upload</button>
+          <button type="button" class="btn btn-sm btn-primary" id="toggleAddAssetFormBtn">${UI_ICONS.plus} Aset / Live URL</button>
         </div>
 
         <form id="addAssetForm" style="display:none;flex-direction:column;gap:9px;padding:11px;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:10px">
-          <div class="field"><label>Judul Aset</label><input type="text" id="newAssetTitle" required placeholder="Contoh: Canva Kit / Game APK / Prompt AI" /></div>
+          <div class="field"><label>Judul Aset *</label><input type="text" id="newAssetTitle" required placeholder="Contoh: Arena Web App / Canva Kit / Game APK" /></div>
           <div class="field-row">
-            <div class="field"><label>Format</label><select id="newAssetType">${Object.entries(ASSET_TYPE_META).map(([k, m]) => `<option value="${k}">${escapeHtml(m.label)}</option>`).join('')}</select></div>
+            <div class="field"><label>Format</label><select id="newAssetType">${Object.entries(ASSET_TYPE_META).map(([k, m]) => `<option value="${k}" ${k === 'web' ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('')}</select></div>
             <div class="field"><label>Kategori</label><select id="newAssetCat">${state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}</select></div>
           </div>
           <div class="field-row">
-            <div class="field"><label>Harga (IDR)</label><input type="number" id="newAssetPrice" min="0" step="1000" value="25000" /></div>
-            <div class="field"><label>Label Format</label><input type="text" id="newAssetFormat" value="HTML5 · Playable" /></div>
+            <div class="field"><label>Harga (IDR)</label><input type="number" id="newAssetPrice" min="0" step="1000" value="0" /></div>
+            <div class="field"><label>Label Format</label><input type="text" id="newAssetFormat" value="Live Web · Auto Preview" /></div>
           </div>
-          <div class="field"><label>Link Eksternal (Canva / Sheet / R2 / GitHub Release)</label><input type="url" id="newAssetUrl" placeholder="https://..." /></div>
-          <div class="field"><label>Deskripsi</label><textarea id="newAssetDesc" required></textarea></div>
           <div class="field">
-            <label>Unggah Multi-File (Otomatis masuk Storage DB)</label>
+            <label>🌐 URL Live Preview / Link Aset (GitHub Pages / Netlify / Vercel / lainnya)</label>
+            <input type="url" id="newAssetUrl" placeholder="https://username.github.io/proyekmu/" />
+            <span style="font-size:10.5px;color:var(--text-muted)">Catatan: Beberapa domain (seperti <code>arena.site</code>) mengirim header <code>frame-ancestors 'self'</code> yang memblokir iframe lintas domain. Untuk 100% Live Preview anti-blokir, host HTML di GitHub Pages atau tempel kodenya di bawah.</span>
+          </div>
+          <div class="field">
+            <label>🧩 Atau Tempel Kode HTML5 Langsung (100% Live Preview Anti-Blokir)</label>
+            <textarea id="newAssetHtml" placeholder="<!DOCTYPE html>..." style="font-family:var(--font-mono);font-size:11px;min-height:54px"></textarea>
+          </div>
+          <div class="toggle-row">
+            <span>Live Preview Otomatis di Kartu &amp; Modal</span>
+            <label class="switch"><input type="checkbox" id="newAssetLivePreview" checked /><span class="switch-slider"></span></label>
+          </div>
+          <div id="newAssetMiniPreview" style="display:none"></div>
+          <div class="field"><label>Deskripsi *</label><textarea id="newAssetDesc" required placeholder="Jelaskan keunggulan aset digital ini..."></textarea></div>
+          <div class="field">
+            <label>Unggah Multi-File Opsional (Masuk Storage DB)</label>
             <label class="file-drop">Pilih 1 atau Beberapa File Sekaligus<input type="file" id="newAssetFilesMulti" multiple hidden /></label>
             <div id="newAssetFileStatus" style="font-size:11px;color:var(--accent-secondary)"></div>
           </div>
@@ -172,7 +203,7 @@ export function renderBuilderPanel(container, { onLiveUpdate, onFullRender }) {
           ${state.assets.map((a, idx) => `
             <div class="builder-item">
               <div class="builder-item-info">
-                <div class="builder-item-title">${escapeHtml(a.title)}</div>
+                <div class="builder-item-title">${a.embedUrl ? '🌐 ' : ''}${escapeHtml(a.title)}</div>
                 <div class="builder-item-sub">${escapeHtml(ASSET_TYPE_META[a.type]?.badge || a.type)} · ${formatPrice(a.priceIdr, state.ui.currency, state.payments.usdRate)}</div>
               </div>
               <div class="builder-item-actions">
@@ -247,6 +278,19 @@ export function renderBuilderPanel(container, { onLiveUpdate, onFullRender }) {
     } else {
       const integ = state.integrations;
       bodyHtml = `
+        <div class="builder-section" style="border-color:var(--accent)">
+          <h4 class="builder-section-title">🌐 Publikasikan ke Semua Pengunjung (Tanpa Login)</h4>
+          <p style="margin:0;font-size:11.5px;color:var(--text-secondary)">
+            Perubahan aset yang Anda simpan langsung masuk ke <strong>IndexedDB</strong> di browser ini. Agar <strong>semua pengunjung di perangkat lain tanpa login</strong> langsung melihat perubahan terbaru di GitHub Pages, gunakan salah satu dari 2 cara ini:
+          </p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm btn-secondary" id="btnPublishPublicJson">⬇ Publikasikan public-config.json (GitHub)</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted)">
+            Sumber data pengunjung saat ini: <strong>${escapeHtml(state.meta?.publishedSource || 'IndexedDB Lokal')}</strong>${state.meta?.updatedAt ? ` · Diperbarui ${escapeHtml(state.meta.updatedAt.slice(0, 16).replace('T', ' '))}` : ''}
+          </div>
+        </div>
+
         <div class="builder-section" style="border-color:var(--accent-secondary)">
           <h4 class="builder-section-title">🗄 Database Lokal Otomatis (IndexedDB)</h4>
           <div style="font-size:12px;color:var(--text-secondary)" id="idbQuotaBox">Memuat status IndexedDB...</div>
@@ -257,20 +301,33 @@ export function renderBuilderPanel(container, { onLiveUpdate, onFullRender }) {
         </div>
 
         <div class="builder-section">
-          <h4 class="builder-section-title">☁️ Cloud Database &amp; Storage (Supabase Open Source)</h4>
-          <p style="margin:0;font-size:11.5px;color:var(--text-muted)">Hubungkan proyek Supabase gratis (500 MB PostgreSQL + 1 GB Storage + RLS). SQL skema tersedia di <code>database/supabase_schema.sql</code>.</p>
+          <h4 class="builder-section-title">☁️ Cloud Database &amp; Auto-Sync Publik (Supabase)</h4>
+          <p style="margin:0;font-size:11.5px;color:var(--text-muted)">Jika terhubung, <strong>setiap pengunjung tanpa login otomatis menarik katalog terbaru dari Supabase</strong>. Jalankan <code>database/supabase_schema.sql</code> di SQL Editor Supabase.</p>
           <div class="field"><label>Supabase Project URL</label><input type="url" id="sbUrl" value="${escapeHtml(integ.supabase.url)}" placeholder="https://xxxx.supabase.co" /></div>
-          <div class="field"><label>Supabase Anon Key</label><input type="password" id="sbKey" value="${escapeHtml(integ.supabase.anonKey)}" placeholder="eyJhbGci..." /></div>
+          <div class="field"><label>Supabase Anon Public Key</label><input type="password" id="sbKey" value="${escapeHtml(integ.supabase.anonKey)}" placeholder="eyJhbGci..." /></div>
           <div class="field-row">
             <div class="field"><label>Store ID</label><input type="text" id="sbSiteId" value="${escapeHtml(integ.supabase.siteId || 'default-store')}" /></div>
             <div class="field"><label>Bucket Storage</label><input type="text" id="sbBucket" value="${escapeHtml(integ.supabase.storageBucket || 'karyalink-assets')}" /></div>
           </div>
+
+          <div style="padding:9px;border-radius:9px;background:var(--bg-surface);border:1px solid var(--border-subtle);display:grid;gap:7px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:11.5px">🔐 Login Supabase Auth (Izin Tulis RLS)</strong>
+              <span class="badge ${integ.supabase.accessToken ? 'badge-success' : ''}" style="font-size:10px">${integ.supabase.accessToken ? 'Token Aktif ✓' : 'Belum Login'}</span>
+            </div>
+            <div class="field-row">
+              <input type="email" id="sbAuthEmail" value="${escapeHtml(integ.supabase.authEmail || '')}" placeholder="Email admin Supabase" style="padding:6px 8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-page);font-size:11.5px" />
+              <input type="password" id="sbAuthPass" placeholder="Sandi Supabase Auth" style="padding:6px 8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-page);font-size:11.5px" />
+            </div>
+            <button type="button" class="btn btn-sm" id="btnSbAuthLogin">🔑 Masuk Supabase Auth</button>
+          </div>
+
           <div class="toggle-row">
-            <span>Sinkronisasi Otomatis saat Edit</span>
+            <span>Auto-Sync Publik Setiap Edit Aset</span>
             <label class="switch"><input type="checkbox" id="sbAutoSync" ${integ.supabase.autoSync ? 'checked' : ''} /><span class="switch-slider"></span></label>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn btn-sm btn-primary" id="btnSyncUp">↑ Push ke Supabase</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnSyncUp">↑ Publikasikan ke Supabase</button>
             <button type="button" class="btn btn-sm" id="btnSyncDown">↓ Tarik dari Supabase</button>
           </div>
           ${integ.supabase.lastSyncedAt ? `<div style="font-size:11px;color:var(--accent-secondary)">Terakhir sinkron: ${escapeHtml(integ.supabase.lastSyncedAt)}</div>` : ''}
@@ -467,12 +524,38 @@ export function renderBuilderPanel(container, { onLiveUpdate, onFullRender }) {
     const bindE = (id, fn) => container.querySelector('#' + id)?.addEventListener('input', e => { store.mutate(s => { const a = s.assets.find(x => x.id === s.ui.editingAssetId); if (a) fn(a, e.target.value); }, { silent: true }); onLiveUpdate(); });
     bindE('editAssetTitle', (a, v) => { a.title = v; });
     bindE('editAssetPrice', (a, v) => { a.priceIdr = Number(v) || 0; });
+    bindE('editAssetFormat', (a, v) => { a.formatLabel = v; });
     bindE('editAssetDesc', (a, v) => { a.description = v; });
+    bindE('editAssetUrl', (a, v) => {
+      const clean = v.trim();
+      a.externalUrl = clean;
+      a.embedUrl = /^https?:\/\//i.test(clean) ? clean : '';
+      if (a.embedUrl && a.livePreview === undefined) a.livePreview = true;
+    });
     container.querySelector('#editAssetCat')?.addEventListener('change', e => store.mutate(s => { const a = s.assets.find(x => x.id === s.ui.editingAssetId); if (a) a.category = e.target.value; }));
+    container.querySelector('#editAssetType')?.addEventListener('change', e => store.mutate(s => { const a = s.assets.find(x => x.id === s.ui.editingAssetId); if (a) a.type = e.target.value; }));
+    container.querySelector('#editAssetLivePreview')?.addEventListener('change', e => store.mutate(s => { const a = s.assets.find(x => x.id === s.ui.editingAssetId); if (a) a.livePreview = e.target.checked; }));
 
     const form = container.querySelector('#addAssetForm');
     container.querySelector('#toggleAddAssetFormBtn')?.addEventListener('click', () => { form.style.display = form.style.display === 'none' ? 'flex' : 'none'; });
     container.querySelector('#cancelAddAssetBtn')?.addEventListener('click', () => { form.style.display = 'none'; });
+
+    // Instant live miniature preview when Admin pastes a URL (e.g., https://...arena.site/)
+    const urlInput = container.querySelector('#newAssetUrl');
+    const miniBox = container.querySelector('#newAssetMiniPreview');
+    const liveChk = container.querySelector('#newAssetLivePreview');
+    const updateMiniPreview = () => {
+      const u = (urlInput?.value || '').trim();
+      if (/^https?:\/\//i.test(u) && liveChk?.checked) {
+        miniBox.style.display = 'block';
+        miniBox.innerHTML = `<div style="font-size:11px;font-weight:700;color:var(--accent-secondary);margin-bottom:4px">● Live Preview Otomatis Terdeteksi</div><div class="admin-live-preview-box"><iframe class="live-preview-iframe" src="${escapeHtml(u)}" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin"></iframe></div>`;
+      } else {
+        miniBox.style.display = 'none';
+        miniBox.innerHTML = '';
+      }
+    };
+    urlInput?.addEventListener('input', updateMiniPreview);
+    liveChk?.addEventListener('change', updateMiniPreview);
 
     let pickedFiles = [];
     container.querySelector('#newAssetFilesMulti')?.addEventListener('change', async e => {
@@ -507,16 +590,33 @@ export function renderBuilderPanel(container, { onLiveUpdate, onFullRender }) {
       const category = container.querySelector('#newAssetCat').value;
       const priceIdr = Number(container.querySelector('#newAssetPrice').value) || 0;
       const formatLabel = container.querySelector('#newAssetFormat').value.trim() || (ASSET_TYPE_META[type]?.badge || 'Aset');
-      const externalUrl = container.querySelector('#newAssetUrl').value.trim() || pickedFiles[0]?.cloudUrl || '';
+      const rawUrl = container.querySelector('#newAssetUrl').value.trim() || pickedFiles[0]?.cloudUrl || '';
+      const rawHtml = (container.querySelector('#newAssetHtml')?.value || '').trim();
+      const isHttpUrl = /^https?:\/\//i.test(rawUrl);
+      const livePreview = Boolean(container.querySelector('#newAssetLivePreview')?.checked);
       const description = container.querySelector('#newAssetDesc').value.trim();
       store.mutate(s => {
         s.assets.unshift({
-          id: 'ast-' + Date.now(), title, description, category, type, formatLabel, priceIdr, externalUrl,
-          featured: false, plays: 0, downloads: 0, rating: 5.0, reviewCount: 1,
+          id: 'ast-' + Date.now(),
+          title,
+          description,
+          category,
+          type,
+          formatLabel,
+          priceIdr,
+          externalUrl: rawUrl,
+          embedUrl: isHttpUrl && livePreview ? rawUrl : '',
+          webHtml: rawHtml || undefined,
+          livePreview: (isHttpUrl || rawHtml) ? livePreview : false,
+          featured: false,
+          plays: 0,
+          downloads: 0,
+          rating: 5.0,
+          reviewCount: 1,
           uploadedFiles: pickedFiles.length ? pickedFiles : undefined
         });
       });
-      showToast(`Aset "${title}" disimpan!`);
+      showToast((isHttpUrl || rawHtml) && livePreview ? `Aset "${title}" tersimpan dengan Live Preview otomatis!` : `Aset "${title}" disimpan ke DB!`);
     });
 
     container.querySelectorAll('[data-del-asset]').forEach(btn => btn.addEventListener('click', () => store.mutate(s => { s.assets = s.assets.filter(a => a.id !== btn.dataset.delAsset); })));
@@ -620,6 +720,10 @@ export function renderBuilderPanel(container, { onLiveUpdate, onFullRender }) {
       }
     })();
 
+    container.querySelector('#btnPublishPublicJson')?.addEventListener('click', () => {
+      exportPublicConfigJson(store.getState());
+    });
+
     container.querySelector('#createSnapshotBtn')?.addEventListener('click', async () => {
       await store.createSafeBackup('Backup Aman Pemilik');
       showToast('Snapshot Rollback tersimpan di IndexedDB!');
@@ -637,25 +741,42 @@ export function renderBuilderPanel(container, { onLiveUpdate, onFullRender }) {
     bindInteg('whSheets', (i, v) => { i.googleSheetsWebhook = v.trim(); });
     bindInteg('whWa', (i, v) => { i.whatsappOrderNumber = v.trim(); });
 
+    container.querySelector('#btnSbAuthLogin')?.addEventListener('click', async () => {
+      const sb = store.getState().integrations.supabase;
+      const email = (container.querySelector('#sbAuthEmail')?.value || '').trim();
+      const pass = container.querySelector('#sbAuthPass')?.value || '';
+      const res = await signInSupabaseAdmin(sb.url, sb.anonKey, email, pass);
+      showToast(res.message);
+      if (res.ok) {
+        store.mutate(s => {
+          s.integrations.supabase.accessToken = res.accessToken;
+          s.integrations.supabase.authEmail = res.userEmail;
+          store.logAudit(s.auth.session?.identity || 'Owner', `Login Supabase Auth (${res.userEmail})`);
+        }, { ownerOnly: true });
+      }
+    });
+
     container.querySelector('#sbAutoSync')?.addEventListener('change', e => store.mutate(s => { s.integrations.supabase.autoSync = e.target.checked; }, { ownerOnly: true }));
 
     container.querySelector('#btnSyncUp')?.addEventListener('click', async () => {
       const res = await syncStateToSupabase(store.getState().integrations.supabase, store.getState());
       showToast(res.message);
-      if (res.ok) store.mutate(s => { s.integrations.supabase.lastSyncedAt = new Date().toISOString().slice(0, 16).replace('T', ' '); }, { ownerOnly: true });
+      if (res.ok) {
+        store.mutate(s => {
+          s.integrations.supabase.lastSyncedAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+          s.meta.publishedSource = 'Supabase Cloud';
+        }, { ownerOnly: true });
+      }
     });
 
     container.querySelector('#btnSyncDown')?.addEventListener('click', async () => {
       const res = await pullStateFromSupabase(store.getState().integrations.supabase);
       if (!res.ok) return showToast(res.message);
       store.mutate(s => {
-        if (res.data.header) s.header = { ...s.header, ...res.data.header };
-        if (res.data.payments) s.payments = { ...s.payments, ...res.data.payments };
-        if (Array.isArray(res.data.assets)) s.assets = res.data.assets;
-        if (Array.isArray(res.data.categories)) s.categories = res.data.categories;
+        store.applyPublicCatalog(res.data, 'Supabase Cloud', res.data.updated_at);
         store.logAudit(s.auth.session?.identity || 'Owner', 'Menarik data terbaru dari Supabase Cloud');
       }, { ownerOnly: true });
-      showToast('Data berhasil ditarik dari Supabase!');
+      showToast('Data terbaru berhasil ditarik dari Supabase!');
     });
 
     container.querySelector('#btnTestWebhook')?.addEventListener('click', async () => {

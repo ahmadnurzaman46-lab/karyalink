@@ -217,7 +217,11 @@ export function renderStorefrontHtml(state, stagedFiles = []) {
 
   const assetsGridHtml = filteredAssets.length
     ? filteredAssets.map(asset => {
-        const isPlayable = asset.type === 'game' || asset.type === 'app' || asset.type === 'web';
+        const rawLiveUrl = (asset.embedUrl || (['web', 'app', 'game'].includes(asset.type) ? asset.externalUrl : '') || '').trim();
+        const liveUrl = /^https?:\/\//i.test(rawLiveUrl) ? rawLiveUrl : '';
+        const liveHtml = (asset.livePreview && (asset.webHtml || asset.gameHtml)) ? (asset.webHtml || asset.gameHtml) : '';
+        const showLiveThumb = Boolean((liveUrl && asset.livePreview !== false) || liveHtml);
+        const isPlayable = asset.type === 'game' || asset.type === 'app' || asset.type === 'web' || Boolean(liveUrl);
         const isAudio = asset.type === 'audio';
         const isFree = !asset.priceIdr || asset.priceIdr <= 0;
         const priceLabel = formatPrice(asset.priceIdr, ui.currency, payments.usdRate);
@@ -229,15 +233,26 @@ export function renderStorefrontHtml(state, stagedFiles = []) {
           <article class="asset-card" data-asset-id="${escapeHtml(asset.id)}">
             <div class="asset-thumb" data-action="open-player" data-id="${escapeHtml(asset.id)}">
               ${renderAnimatedAssetArt(asset.type)}
+              ${showLiveThumb ? `
+                <div class="live-preview-layer" aria-hidden="true">
+                  ${liveUrl
+                    ? `<iframe class="live-preview-iframe" src="${escapeHtml(liveUrl)}" loading="lazy" tabindex="-1" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" title="Live Preview ${escapeHtml(asset.title)}"></iframe>`
+                    : `<iframe class="live-preview-iframe" srcdoc="${escapeHtml(liveHtml)}" loading="lazy" tabindex="-1" sandbox="allow-scripts" title="Live Preview ${escapeHtml(asset.title)}"></iframe>`
+                  }
+                </div>
+              ` : ''}
               <div class="asset-thumb-badges">
-                <span class="type-pill">${(isPlayable || isAudio) ? UI_ICONS.play : UI_ICONS.eye} ${escapeHtml(typeMeta.badge)}</span>
+                ${showLiveThumb
+                  ? `<span class="live-pill-badge"><span class="live-pill-dot"></span> LIVE PREVIEW</span>`
+                  : `<span class="type-pill">${(isPlayable || isAudio) ? UI_ICONS.play : UI_ICONS.eye} ${escapeHtml(typeMeta.badge)}</span>`
+                }
                 <div style="display:flex;gap:6px;align-items:center;pointer-events:auto">
                   ${asset.featured ? `<span class="featured-pill">Unggulan</span>` : ''}
                   <button type="button" class="wish-btn ${isWished ? 'is-active' : ''}" data-action="toggle-wish" data-id="${escapeHtml(asset.id)}" aria-label="Simpan Favorit">${isWished ? '♥' : '♡'}</button>
                 </div>
               </div>
               <div class="play-overlay">
-                <span class="play-overlay-btn">${isPlayable ? `${UI_ICONS.play} Mainkan` : isAudio ? `${UI_ICONS.play} Putar Audio` : `${UI_ICONS.eye} Pratinjau`}</span>
+                <span class="play-overlay-btn">${showLiveThumb ? `${UI_ICONS.play} Buka Live Preview` : isPlayable ? `${UI_ICONS.play} Mainkan` : isAudio ? `${UI_ICONS.play} Putar Audio` : `${UI_ICONS.eye} Pratinjau`}</span>
               </div>
             </div>
             <div class="asset-body">
@@ -256,7 +271,7 @@ export function renderStorefrontHtml(state, stagedFiles = []) {
                 <span class="asset-price ${isFree ? 'is-free' : ''}">${priceLabel}</span>
                 <div class="asset-actions">
                   <button type="button" class="btn btn-sm" data-action="open-player" data-id="${escapeHtml(asset.id)}">
-                    ${isPlayable ? `${UI_ICONS.play} Main` : isAudio ? `${UI_ICONS.play} Putar` : `${UI_ICONS.eye} Lihat`}
+                    ${liveUrl ? `${UI_ICONS.play} Live` : isPlayable ? `${UI_ICONS.play} Main` : isAudio ? `${UI_ICONS.play} Putar` : `${UI_ICONS.eye} Lihat`}
                   </button>
                   ${isFree
                     ? `<button type="button" class="btn btn-sm btn-secondary" data-action="download-free" data-id="${escapeHtml(asset.id)}">${UI_ICONS.download} Unduh</button>`

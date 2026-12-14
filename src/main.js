@@ -6,7 +6,7 @@ import { openAssetPlayerModal } from './components/playerModal.js';
 import { openCartDrawer, openCheckoutModal } from './components/checkoutModal.js';
 import { openAdminAuthModal, openOrderLookupModal } from './components/authModal.js';
 import { detectAssetTypeFromFile, downloadAssetPackage, escapeHtml, showToast } from './utils/dom.js';
-import { exportConfigJson, exportStandaloneGitHubHtml } from './utils/exporter.js';
+import { exportConfigJson, exportPublicConfigJson, exportStandaloneGitHubHtml } from './utils/exporter.js';
 import { dbSaveFileBlob } from './services/db.js';
 import { notifyExternalApps } from './services/cloudSync.js';
 
@@ -249,13 +249,21 @@ function openGithubPublishModal() {
   mainModalDialog.className = 'modal-dialog modal-md';
   mainModalDialog.innerHTML = `
     <div class="modal-header">
-      <div><h3 class="modal-title">Ekspor &amp; Publish GitHub Pages</h3></div>
+      <div><h3 class="modal-title">Publikasikan &amp; Ekspor ke GitHub Pages</h3></div>
       <button type="button" class="btn btn-icon btn-ghost" data-close-modal aria-label="Tutup">${UI_ICONS.close}</button>
     </div>
     <div class="modal-body" style="display:flex;flex-direction:column;gap:14px">
-      <div class="builder-section">
+      <div class="builder-section" style="border-color:var(--accent-secondary)">
+        <strong style="font-size:13px">🌐 Publikasikan ke Semua Pengunjung (Tanpa Login)</strong>
+        <p style="margin:0;font-size:12px;color:var(--text-secondary)">Unduh <code>public-config.json</code> lalu upload ke root repo GitHub Pages Anda. Setiap pengunjung yang membuka website tanpa login akan <strong>otomatis melihat semua aset &amp; perubahan terbaru</strong> (atau hubungkan Supabase di tab <em>DB &amp; Cloud</em> agar sinkron real-time tanpa upload ulang).</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-primary" id="btnExportHtml">${UI_ICONS.download} Unduh index.html</button>
+          <button type="button" class="btn btn-secondary" id="btnExportPublicJson">${UI_ICONS.download} Publikasikan public-config.json</button>
+          <button type="button" class="btn btn-primary" id="btnExportHtml">${UI_ICONS.download} Unduh index.html Mandiri</button>
+        </div>
+      </div>
+      <div class="builder-section">
+        <strong style="font-size:12.5px">Backup &amp; Pulihkan Konfigurasi</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn" id="btnExportJson">${UI_ICONS.download} Backup JSON</button>
           <label class="btn" style="cursor:pointer">Impor JSON<input type="file" id="inpImportJson" accept=".json" hidden /></label>
         </div>
@@ -264,6 +272,7 @@ function openGithubPublishModal() {
     <div class="modal-footer"><button type="button" class="btn" data-close-modal>Tutup</button></div>
   `;
   mainModal.classList.add('is-open');
+  document.getElementById('btnExportPublicJson')?.addEventListener('click', () => exportPublicConfigJson(store.getState()));
   document.getElementById('btnExportHtml')?.addEventListener('click', () => exportStandaloneGitHubHtml(store.getState()));
   document.getElementById('btnExportJson')?.addEventListener('click', () => exportConfigJson(store.getState()));
   document.getElementById('inpImportJson')?.addEventListener('change', e => {

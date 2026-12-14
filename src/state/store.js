@@ -13,9 +13,10 @@ import {
 } from '../data/assets.js';
 import { isSessionValid } from '../utils/security.js';
 import { dbCreateSnapshot, dbLoadState, dbSaveState } from '../services/db.js';
-import { syncStateToSupabase } from '../services/cloudSync.js';
+import { fetchPublicConfigFile, pullStateFromSupabase, syncStateToSupabase } from '../services/cloudSync.js';
 
 const FALLBACK_KEY = 'karyalink_meta_v5';
+const SYNC_CHANNEL_NAME = 'karyalink_live_sync_v6';
 
 export const ASSET_TYPE_META = {
   game:   { label: 'Game HTML5',      badge: 'Game Playable',   accept: '.html,.htm' },
@@ -71,7 +72,11 @@ export const HTML_WIDGET_PRESETS = [
 const DEMO_WEB_TEMPLATE_HTML = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#FAF8F5;color:#1A1715;padding:28px}.hero{max-width:680px;margin:0 auto;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:18px;padding:28px}.tag{display:inline-block;background:#F3E5DE;color:#C4532E;font-weight:700;font-size:12px;padding:4px 10px;border-radius:99px}h1{margin:12px 0 8px;font-size:28px}p{color:#5C554E;line-height:1.6}</style></head><body><div class="hero"><span class="tag">Portfolio HTML5 Template</span><h1>Halo, Saya Kreator Digital</h1><p>Template landing page responsif tanpa framework berat, siap deploy ke GitHub Pages.</p></div></body></html>`;
 
 export const DEFAULT_STATE = {
-  schemaVersion: 5,
+  schemaVersion: 6,
+  meta: {
+    updatedAt: '',
+    publishedSource: 'local'
+  },
   auth: {
     session: null,
     ownerInitialized: false,
@@ -86,6 +91,8 @@ export const DEFAULT_STATE = {
     supabase: {
       url: '',
       anonKey: '',
+      accessToken: '',
+      authEmail: '',
       siteId: 'default-store',
       storageBucket: 'karyalink-assets',
       autoSync: false,
@@ -184,6 +191,7 @@ export const DEFAULT_STATE = {
     { id: 'html-1', title: 'Banner Promo + Countdown Otomatis', position: 'after_header', height: 102, enabled: true, html: HTML_WIDGET_PRESETS[0].html }
   ],
   assets: [
+    { id: 'ast-live-web', title: 'Interactive SaaS & Portfolio Web App (Live Preview)', description: 'Contoh aset web interaktif dengan Live Preview otomatis langsung di kartu katalog & mode layar penuh. Dukung tempel URL (GitHub Pages/Netlify/Vercel) atau kode HTML5 mandiri (100% anti-blokir iframe).', category: 'Audio & Web', type: 'web', formatLabel: 'Live Web · Auto Preview', priceIdr: 0, featured: true, plays: 312, downloads: 128, rating: 5.0, reviewCount: 18, livePreview: true, webHtml: `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#182428 0%,#2D221D 55%,#4B2A20 100%);color:#FAF8F5;min-height:100vh;padding:34px 28px;display:flex;align-items:center;justify-content:center}.shell{width:100%;max-width:780px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);border-radius:24px;padding:32px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.pill{background:#34D399;color:#0F172A;font-weight:800;font-size:13px;padding:6px 14px;border-radius:99px}h1{margin:0 0 10px;font-size:40px;line-height:1.1;letter-spacing:-.02em}p{margin:0 0 22px;color:#DDD4C9;font-size:18px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tile{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px}.tile strong{display:block;font-size:26px;color:#F5B74F;margin-bottom:4px}.tile span{font-size:14px;color:#D6CCC2}.cta{margin-top:22px;display:inline-flex;gap:10px;align-items:center}.btn{border:none;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:700;cursor:pointer;background:#C4532E;color:#fff}.btn.sec{background:rgba(255,255,255,.14)}</style></head><body><div class="shell"><div class="top"><strong>✦ KaryaLink Live Web App</strong><span class="pill">● LIVE INTERACTIVE</span></div><h1>Pratinjau Website Langsung &amp; Responsif</h1><p>Aset web/game yang Anda tambahkan otomatis tampil hidup di kartu etalase dan bisa diuji coba langsung oleh pengunjung tanpa login.</p><div class="grid"><div class="tile"><strong id="c1">99.9%</strong><span>Performa Cepat</span></div><div class="tile"><strong id="c2">12+</strong><span>Format Aset</span></div><div class="tile"><strong id="c3">0 Rp</strong><span>Open Source MIT</span></div></div><div class="cta"><button class="btn" onclick="document.getElementById('c2').textContent=(parseInt(document.getElementById('c2').textContent)+1)+'+'">Coba Interaksi +1</button><button class="btn sec" onclick="document.body.style.filter=document.body.style.filter?'':'hue-rotate(38deg)'">Ganti Nuansa</button></div></div></body></html>` },
     { id: 'ast-astro', title: 'Astro Dodger — Arcade HTML5', description: 'Mini-game arcade luar angkasa 60fps tanpa engine eksternal. Langsung dimainkan di browser dan bisa diunduh sebagai HTML5 mandiri.', category: 'Game & APK', type: 'game', formatLabel: 'HTML5 · Playable', priceIdr: 0, featured: true, plays: 842, downloads: 318, rating: 4.9, reviewCount: 24, gameHtml: GAME_ASTRO_DODGER_HTML },
     { id: 'ast-synth', title: 'Pocket Beat Synth (OP-Mini)', description: 'Aplikasi web synthesizer & 8-step drum sequencer berbasis Web Audio API murni. Buat beat lo-fi langsung dari browser.', category: 'Audio & Web', type: 'app', formatLabel: 'Web App · Audio', priceIdr: 45000, featured: true, plays: 615, downloads: 164, rating: 4.8, reviewCount: 19, gameHtml: APP_POCKET_SYNTH_HTML },
     { id: 'ast-canva', title: 'Canva Editorial Carousel Kit (40 Slide)', description: 'Template Canva estetik untuk konten Instagram, LinkedIn, dan katalog produk digital. Cukup 1 klik salin ke akun Canva gratis.', category: 'Template Canva & PPTX', type: 'canva', formatLabel: 'Canva · 40 Layout', priceIdr: 39000, featured: true, plays: 0, downloads: 214, rating: 4.9, reviewCount: 28, externalUrl: 'https://www.canva.com/templates/', canvaMeta: { ratio: '1080 × 1350 px (4:5)', slidesCount: 40, license: 'Canva Free & Pro' } },
@@ -237,6 +245,7 @@ function mergeSafeState(parsed) {
   const merged = {
     ...deepClone(DEFAULT_STATE),
     ...parsed,
+    meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
     auth: { ...DEFAULT_STATE.auth, ...(parsed.auth || {}) },
     integrations: {
       ...DEFAULT_STATE.integrations,
@@ -263,6 +272,14 @@ function mergeSafeState(parsed) {
   return merged;
 }
 
+function isRemoteNewer(remoteIso, localIso) {
+  if (!remoteIso) return false;
+  if (!localIso) return true;
+  const r = Date.parse(remoteIso);
+  const l = Date.parse(localIso);
+  return !Number.isNaN(r) && (Number.isNaN(l) || r > l);
+}
+
 class Store {
   constructor() {
     this.state = deepClone(DEFAULT_STATE);
@@ -270,6 +287,50 @@ class Store {
     this.dbStatus = 'Menghubungkan DB...';
     this.listeners = new Set();
     this.cloudTimer = null;
+    this.bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
+    if (this.bc) {
+      this.bc.onmessage = ev => {
+        const msg = ev.data;
+        if (!msg || msg.type !== 'STATE_PUBLISHED' || !msg.payload) return;
+        // If current tab is a visitor (not actively editing as Owner), apply Owner's latest changes immediately!
+        if (!this.isOwnerAuthorized() && !this.isDemoMode()) {
+          const keepUi = deepClone(this.state.ui);
+          const keepAuth = deepClone(this.state.auth);
+          this.state = mergeSafeState(msg.payload);
+          this.state.ui = keepUi;
+          this.state.auth = keepAuth;
+          this.dbStatus = 'Tersinkron Live ✓';
+          this.notify();
+        }
+      };
+    }
+  }
+
+  applyPublicCatalog(data, sourceLabel, timestampIso) {
+    if (!data || typeof data !== 'object') return false;
+    if (data.header) this.state.header = { ...this.state.header, ...data.header };
+    if (data.theme) this.state.theme = { ...this.state.theme, ...data.theme };
+    if (Array.isArray(data.categories)) this.state.categories = data.categories;
+    if (Array.isArray(data.blocks)) this.state.blocks = data.blocks;
+    if (Array.isArray(data.assets)) this.state.assets = data.assets;
+    if (data.community) this.state.community = { ...this.state.community, ...data.community };
+    if (data.userUploadTool) this.state.userUploadTool = { ...this.state.userUploadTool, ...data.userUploadTool };
+    if (Array.isArray(data.customHtmlBlocks)) this.state.customHtmlBlocks = data.customHtmlBlocks;
+    if (Array.isArray(data.custom_html)) this.state.customHtmlBlocks = data.custom_html;
+    if (data.footer) this.state.footer = { ...this.state.footer, ...data.footer };
+    if (data.payments) {
+      this.state.payments = {
+        ...this.state.payments,
+        ...data.payments,
+        security: { ...this.state.payments.security, ...(data.payments.security || {}) },
+        wallets: { ...this.state.payments.wallets, ...(data.payments.wallets || {}) }
+      };
+    }
+    this.state.meta = {
+      updatedAt: timestampIso || new Date().toISOString(),
+      publishedSource: sourceLabel
+    };
+    return true;
   }
 
   async initDatabase() {
@@ -281,11 +342,49 @@ class Store {
       } catch {}
     }
     this.state = mergeSafeState(loaded);
+
+    // 1. Auto-load ./public-config.json (for GitHub Pages / public visitors without login)
+    const pubFile = await fetchPublicConfigFile();
+    if (pubFile) {
+      // Adopt public Supabase read endpoint if configured in repo (never overwrites owner accessToken)
+      if (pubFile.supabase && pubFile.supabase.url && pubFile.supabase.anonKey) {
+        const existingSb = this.state.integrations.supabase || {};
+        this.state.integrations.supabase = {
+          ...existingSb,
+          url: existingSb.url || pubFile.supabase.url,
+          anonKey: existingSb.anonKey || pubFile.supabase.anonKey,
+          siteId: existingSb.siteId || pubFile.supabase.siteId || 'default-store',
+          storageBucket: existingSb.storageBucket || pubFile.supabase.storageBucket || 'karyalink-assets'
+        };
+      }
+      if (pubFile.publishedAt && isRemoteNewer(pubFile.publishedAt, this.state.meta?.updatedAt)) {
+        this.applyPublicCatalog(pubFile, 'public-config.json', pubFile.publishedAt);
+      }
+    }
+
+    // 2. Auto-pull latest live catalog from Supabase Cloud DB for ALL visitors without login!
+    const sb = this.state.integrations?.supabase;
+    if (sb && sb.url && sb.anonKey) {
+      const cloudRes = await pullStateFromSupabase(sb);
+      if (cloudRes.ok && cloudRes.data) {
+        const remoteTs = cloudRes.data.updated_at;
+        // Visitors always see latest cloud catalog; Owner only overrides if cloud is strictly newer
+        if (!this.isOwnerAuthorized() || isRemoteNewer(remoteTs, this.state.meta?.updatedAt)) {
+          this.applyPublicCatalog(cloudRes.data, 'Supabase Cloud', remoteTs);
+          this.state.integrations.supabase.lastSyncedAt = (remoteTs || new Date().toISOString()).slice(0, 16).replace('T', ' ');
+        }
+      }
+    }
+
     if (!sessionStorage.getItem('karyalink_counted_v5')) {
       this.state.visitorBar.totalVisitors = (this.state.visitorBar.totalVisitors || 0) + 1;
       sessionStorage.setItem('karyalink_counted_v5', '1');
     }
-    this.dbStatus = 'DB IndexedDB Aktif ✓';
+    this.dbStatus = this.state.meta?.publishedSource === 'Supabase Cloud'
+      ? 'Cloud DB Publik Aktif ✓'
+      : this.state.meta?.publishedSource === 'public-config.json'
+        ? 'Katalog Publik GitHub Aktif ✓'
+        : 'DB IndexedDB Aktif ✓';
     await dbSaveState(this.state);
     this.notify();
   }
@@ -303,7 +402,7 @@ class Store {
 
   enterDemoSandbox(demoSession) {
     if (this.isDemoMode()) return;
-    // Backup real state cleanly before entering isolated sandbox
+    // Backup real state cleanly before entering isolated sandbox — Demo sees LATEST real DB assets!
     this.realStateBackup = deepClone(this.state);
     this.state = deepClone(this.state);
     this.state.auth.session = demoSession;
@@ -330,7 +429,7 @@ class Store {
     this.listeners.forEach(fn => fn(this.state));
   }
 
-  persist() {
+  persist({ broadcast = true } = {}) {
     // CRITICAL SECURITY GUARD: Demo Sandbox NEVER writes to real IndexedDB or Cloud DB!
     if (this.isDemoMode()) return;
 
@@ -342,11 +441,19 @@ class Store {
       if (el) el.textContent = this.getDbStatus();
     });
     try {
-      // Lightweight fallback meta without giant blobs
       localStorage.setItem(FALLBACK_KEY, JSON.stringify(snapshot));
     } catch {}
 
-    // Optional Auto-Sync to Supabase Cloud Database
+    // Broadcast live updates to any other open Visitor tabs in the same browser
+    if (broadcast && this.bc && this.isOwnerAuthorized()) {
+      try {
+        const publicCopy = deepClone(snapshot);
+        publicCopy.auth.session = null;
+        this.bc.postMessage({ type: 'STATE_PUBLISHED', payload: publicCopy });
+      } catch {}
+    }
+
+    // Optional Auto-Sync to Supabase Cloud Database (so ALL remote visitors see changes automatically!)
     const sb = this.state.integrations?.supabase;
     if (sb && sb.autoSync && sb.url && sb.anonKey && this.isOwnerAuthorized()) {
       clearTimeout(this.cloudTimer);
@@ -354,11 +461,12 @@ class Store {
         const res = await syncStateToSupabase(sb, this.state);
         if (res.ok) {
           this.state.integrations.supabase.lastSyncedAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
-          this.dbStatus = 'Tersinkron ke Supabase ✓';
+          this.state.meta.publishedSource = 'Supabase Cloud';
+          this.dbStatus = 'Tersinkron ke Publik (Supabase) ✓';
           const el = document.getElementById('dbStatusIndicator');
           if (el) el.textContent = this.getDbStatus();
         }
-      }, 900);
+      }, 800);
     }
   }
 
@@ -373,6 +481,12 @@ class Store {
       return false;
     }
     updater(this.state);
+    if (this.isOwnerAuthorized()) {
+      this.state.meta = {
+        ...(this.state.meta || {}),
+        updatedAt: new Date().toISOString()
+      };
+    }
     this.persist();
     if (!silent) this.notify();
     return true;
