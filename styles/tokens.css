@@ -1,0 +1,219 @@
+/* ==========================================================================
+   KaryaLink — Design Tokens & Theme Palettes (Open Source MIT)
+   Warm editorial craft, crisp legibility, zero cliché gimmicks.
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Default Theme: Atelier Warm */
+  --bg-page: #FAF8F5;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F2EDE6;
+  --bg-stage: #EAE4DC;
+  --bg-elevated: #FFFFFF;
+
+  --text-primary: #1A1715;
+  --text-secondary: #5C554E;
+  --text-muted: #8A8178;
+  --text-on-accent: #FFFFFF;
+
+  --border-subtle: rgba(26, 23, 21, 0.09);
+  --border-strong: rgba(26, 23, 21, 0.18);
+
+  --accent: #C4532E;
+  --accent-hover: #A84322;
+  --accent-soft: rgba(196, 83, 46, 0.10);
+  --accent-secondary: #236B48;
+  --accent-secondary-soft: rgba(35, 107, 72, 0.11);
+
+  --warning: #B45309;
+  --danger: #C0392B;
+  --danger-soft: rgba(192, 57, 43, 0.10);
+
+  /* Brand E-Wallet Colors */
+  --brand-dana: #118EEA;
+  --brand-gopay: #00AA13;
+  --brand-shopeepay: #EE4D2D;
+  --brand-paypal: #003087;
+
+  /* Shape & Depth */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(26, 23, 21, 0.05);
+  --shadow-sm: 0 3px 10px rgba(26, 23, 21, 0.06), 0 1px 2px rgba(26, 23, 21, 0.04);
+  --shadow-md: 0 10px 28px rgba(26, 23, 21, 0.08), 0 2px 6px rgba(26, 23, 21, 0.04);
+  --shadow-lg: 0 22px 54px rgba(26, 23, 21, 0.14), 0 4px 14px rgba(26, 23, 21, 0.06);
+
+  /* Layout */
+  --topbar-height: 58px;
+  --builder-width: 396px;
+  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-med: 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Theme: Nordic Slate */
+[data-theme="nordic"] {
+  --bg-page: #F7F9FC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EDF2F7;
+  --bg-stage: #E2E8F0;
+  --bg-elevated: #FFFFFF;
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #7C8CA1;
+  --text-on-accent: #FFFFFF;
+
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.18);
+
+  --accent: #1D4ED8;
+  --accent-hover: #1E40AF;
+  --accent-soft: rgba(29, 78, 216, 0.10);
+  --accent-secondary: #0F766E;
+  --accent-secondary-soft: rgba(15, 118, 110, 0.11);
+}
+
+/* Theme: Botanical Ink */
+[data-theme="botanical"] {
+  --bg-page: #F4F7F3;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #E8EFE6;
+  --bg-stage: #DCE5D9;
+  --bg-elevated: #FFFFFF;
+
+  --text-primary: #14221A;
+  --text-secondary: #465B4D;
+  --text-muted: #738779;
+  --text-on-accent: #FFFFFF;
+
+  --border-subtle: rgba(20, 34, 26, 0.09);
+  --border-strong: rgba(20, 34, 26, 0.18);
+
+  --accent: #1E6B45;
+  --accent-hover: #165335;
+  --accent-soft: rgba(30, 107, 69, 0.10);
+  --accent-secondary: #B45309;
+  --accent-secondary-soft: rgba(180, 83, 9, 0.12);
+}
+
+/* Theme: Obsidian Studio (Warm Editorial Dark — zero neon purple) */
+[data-theme="obsidian"] {
+  --bg-page: #141413;
+  --bg-surface: #1D1C1A;
+  --bg-subtle: #262522;
+  --bg-stage: #0D0D0C;
+  --bg-elevated: #23221F;
+
+  --text-primary: #F5F2EB;
+  --text-secondary: #B3ABA0;
+  --text-muted: #827B72;
+  --text-on-accent: #141413;
+
+  --border-subtle: rgba(245, 242, 235, 0.09);
+  --border-strong: rgba(245, 242, 235, 0.18);
+
+  --accent: #E29233;
+  --accent-hover: #F0A347;
+  --accent-soft: rgba(226, 146, 51, 0.14);
+  --accent-secondary: #34A874;
+  --accent-secondary-soft: rgba(52, 168, 116, 0.15);
+
+  --shadow-sm: 0 3px 12px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.56);
+}
+
+/* Font Pairings */
+[data-font="editorial"] {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
+}
+
+[data-font="modern"] {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+}
+
+[data-font="craft"] {
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+}
+
+/* Card Corner Styles */
+[data-radius="sharp"] {
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+[data-radius="balanced"] {
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+
+[data-radius="soft"] {
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+}
+
+/* Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: var(--font-sans);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}

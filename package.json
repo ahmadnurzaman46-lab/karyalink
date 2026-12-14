@@ -1,0 +1,26 @@
+{
+  "name": "karya-link",
+  "version": "1.0.0",
+  "description": "Open-source Lynk.id-style digital asset storefront & website builder with playable HTML5 games, SVG/PDF inspector, visitor counter, and DANA/GoPay/ShopeePay/PayPal checkout.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes vite --port 5173",
+    "preview": "npx --yes serve . -l 4173",
+    "build": "npx --yes vite build"
+  },
+  "keywords": [
+    "open-source",
+    "lynk-id-alternative",
+    "digital-assets",
+    "website-builder",
+    "github-pages",
+    "html5-games",
+    "svg",
+    "pdf",
+    "dana",
+    "gopay",
+    "shopeepay",
+    "paypal"
+  ]
+}

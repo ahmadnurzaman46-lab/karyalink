@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="atelier" data-font="editorial" data-radius="balanced">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaryaLink — Open-Source Digital Asset Storefront &amp; Website Builder</title>
+  <meta name="description" content="Pembuat website etalase aset digital open source mirip Lynk.id dengan game HTML5 playable, inspektor ikon SVG, pratinjau PDF, statistik pengunjung, dan pembayaran DANA, GoPay, ShopeePay, PayPal." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23C4532E'/%3E%3Cpath d='M13.5 17.5a4.5 4.5 0 0 0 6.8.5l2.6-2.6a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5M18.5 14.5a4.5 4.5 0 0 0-6.8-.5l-2.6 2.6a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5' fill='none' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Serif&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+  <link rel="stylesheet" href="./styles/builder.css" />
+</head>
+<body>
+  <div class="app-shell mode-studio" id="appShell">
+    <header class="studio-topbar" id="studioTopbar"></header>
+
+    <div class="workspace">
+      <aside class="builder-sidebar" id="builderSidebar" aria-label="Panel Pembuat Website"></aside>
+
+      <main class="preview-stage" id="previewStage">
+        <div class="viewport-frame vp-desktop" id="viewportFrame"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive Modal (Playable Games, SVG Inspector, PDF Preview, Checkout, GitHub Export) -->
+  <div class="modal-backdrop" id="mainModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog" id="mainModalDialog"></div>
+  </div>
+
+  <!-- Shopping Cart Drawer -->
+  <div class="drawer-backdrop" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Keranjang Belanja">
+    <div class="drawer-panel" id="cartDrawerPanel"></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
